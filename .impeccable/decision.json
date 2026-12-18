@@ -1,0 +1,89 @@
+{
+  "title": "Choose the look of your flashcard app",
+  "question": "Three ways the study screen could look. Pick one, or re-roll for a new set.",
+  "options": [
+    {
+      "id": "assigned", "kind": "assigned", "label": "Reagent Label", "kicker": "THE ROLL",
+      "lineage": "reagent bottle and chemical labels from the lab shelf",
+      "thesis": "Every card is a label: a coloured band says its state, a number line says where you are, the body is the question.",
+      "palette": ["#3b2414", "#f5f6f2", "#14171a", "#1d4ed8", "#e8590c", "#15803d"],
+      "materials": ["amber glass", "label stock", "colour bands"],
+      "viewport": "Amber header with deck name and counts, a white label card with a coloured state band and card number, options as lettered rows, four rating bands along the bottom.",
+      "risk": "The amber shell can feel heavy on a small phone if the band colours are not kept crisp.",
+      "raised": [
+        {"from": "challenger-exposure", "raise": "Cards carry mass: an answered card slides off the stack and the next one is already beneath it."},
+        {"from": "challenger-saville", "raise": "The card number is the only headline in the study screen; nothing is labelled twice."},
+        {"from": "challenger-orienteering", "raise": "The state colour is reserved: it appears only on the current card's band and its matching count."},
+        {"from": "challenger-transit", "raise": "Session progress is a row of ticks, one per card, not a percentage."},
+        {"from": "challenger-monochrome", "raise": "Every rating shows its consequence beside its name: when the card comes back."},
+        {"from": "challenger-botanical", "raise": "Every card holds the same frame and scale, whether it is text, a chart, or a formula image."}
+      ],
+      "html": ".impeccable/mocks/decision/assigned.html", "htmlFrame": "390x844"
+    },
+    {
+      "id": "model-pick", "kind": "pick", "label": "Highlighted Reviewer", "kicker": "IMPECCABLE’S PICK",
+      "lineage": "photocopied reviewer handouts marked with a highlighter",
+      "thesis": "The answer is not revealed, it is highlighted: tap an option and the marker drags across the right one, just like your PDF.",
+      "palette": ["#ffffff", "#17181a", "#ffe94a", "#38761d", "#ff8a9b"],
+      "materials": ["copier paper", "highlighter ink", "toner black"],
+      "viewport": "White page, small green running head like the reviewer, the question in black, lettered options, a yellow marker swipe on the correct one, ratings as four marker colours at the bottom.",
+      "risk": "White page, black text and one accent is also where most study apps land, so it lives or dies on the marker feeling real.",
+      "html": ".impeccable/mocks/decision/model-pick.html", "htmlFrame": "390x844"
+    },
+    {
+      "id": "challenger-exposure", "kind": "challenger", "catalogId": "operate-b-exposure-record-zone-sheets", "label": "Exposure Record", "verdict": "declined",
+      "lineage": "darkroom printer's exposure records", "thesis": "Cards as translucent sheets stacked over a backlit tone ramp.",
+      "palette": ["#111111", "#8a8a8a", "#efefef", "#d6249f"], "materials": ["tracing paper", "hatching"],
+      "viewport": "Stacked sheets at slight angles, hatch density showing load.", "risk": "Hatching competes with reading a question.",
+      "case": "A med-tech student does not see themselves in a darkroom, and hatching costs legibility.", "kept": "Cards carry mass and slide off a stack."
+    },
+    {
+      "id": "challenger-saville", "kind": "challenger", "catalogId": "brand-identity-canon-saville-catalog-sleeve", "label": "Catalog Sleeve", "verdict": "declined",
+      "lineage": "Factory Records catalog numbering", "thesis": "Everything is a catalog entry known by its number.",
+      "palette": ["#0b0b0b", "#ffffff", "#e23b2e", "#2f6fdb"], "materials": ["matte black", "colour code blocks"],
+      "viewport": "A black field, one number as headline.", "risk": "State shown in code instead of words is slower to read.",
+      "case": "Coded labels hurt clarity for someone studying fast.", "kept": "The number is the only headline."
+    },
+    {
+      "id": "challenger-orienteering", "kind": "challenger", "catalogId": "notation-diagram-systems-orienteering-map", "label": "Orienteering Map", "verdict": "declined",
+      "lineage": "ISOM orienteering maps", "thesis": "A fixed colour language underneath, one purple course on top.",
+      "palette": ["#ffffff", "#f5d142", "#8a5a2b", "#4aa3df", "#a626aa"], "materials": ["map inks", "contour lines"],
+      "viewport": "Decks as a course of numbered controls.", "risk": "A map is the wrong picture for a single question.",
+      "case": "No link to the lab or to reviewing, and no gain in clarity.", "kept": "One colour reserved for the active thing only."
+    },
+    {
+      "id": "challenger-transit", "kind": "challenger", "catalogId": "wayfinding-cartography-signage-midnight-transit-diagram", "label": "Transit Diagram", "verdict": "declined",
+      "lineage": "enamel rail maps", "thesis": "Each deck is a line, each card a station.",
+      "palette": ["#0f1b3d", "#f4f4f0", "#e03131", "#f0a500", "#2f9e44"], "materials": ["enamel", "line inks"],
+      "viewport": "Midnight blue ground with coloured lines and station ticks.", "risk": "The diagram wants more room than a phone card leaves.",
+      "case": "Good for progress, weaker for the card itself.", "kept": "Progress as stations passed."
+    },
+    {
+      "id": "challenger-monochrome", "kind": "challenger", "catalogId": "digital-design-canon-monochrome-product-marketing", "label": "Monochrome Product", "verdict": "declined",
+      "lineage": "neutral software marketing pages", "thesis": "Near-black on near-white, one accent, every claim next to its proof.",
+      "palette": ["#fafafa", "#111111", "#6b7280", "#2563eb"], "materials": ["neutral scale", "screenshots"],
+      "viewport": "Alternating claim and proof.", "risk": "On a working screen this is the plain default.",
+      "case": "A marketing form, and grey plus one accent is what every study app ships.", "kept": "Every action shows its consequence."
+    },
+    {
+      "id": "challenger-botanical", "kind": "challenger", "catalogId": "editorial-sequence-montage-botanical-folio-season", "label": "Botanical Folio", "verdict": "declined",
+      "lineage": "botanical plate folios", "thesis": "A sequence of plates at one fixed scale.",
+      "palette": ["#f3ecdc", "#3f6b3a", "#c1272d", "#1c1c1c"], "materials": ["engraved plates", "sepia rules"],
+      "viewport": "Five plates on one baseline.", "risk": "Reads as a book, not a study tool.",
+      "case": "No connection to clinical chemistry and slower to scan.", "kept": "The same frame and scale for every plate."
+    }
+  ],
+  "reroll": {"registers": ["safer", "bolder"]},
+  "buildPath": {"value": "code"},
+  "canon": true,
+  "canonCard": {
+    "kind": "canon", "label": "The familiar study app",
+    "thesis": "What Anki and Quizlet-style apps look like, done cleanly.",
+    "palette": ["#ffffff", "#f3f4f6", "#111827", "#4f46e5"],
+    "materials": ["rounded cards", "soft shadow", "one accent"],
+    "viewport": "Top bar with progress, a rounded white card, option buttons, four rating buttons.",
+    "risk": "Looks like every other flashcard app, by design.",
+    "html": ".impeccable/mocks/decision/canon.html", "htmlFrame": "390x844"
+  },
+  "steer": true
+}

@@ -1,36 +1,72 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Flashcards
 
-## Getting Started
+A small Anki-style study app for reviewer decks. Everything runs in the browser: no account, no server.
 
-First, run the development server:
+## Run it
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run dev        # then open http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+`npm run build && npm start` serves the production build. `npm test` runs the scheduler tests.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Use it on a phone or iPad
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+With the phone on the same Wi-Fi as this computer:
 
-## Learn More
+```bash
+npm run build && npm start
+```
 
-To learn more about Next.js, take a look at the following resources:
+Then open `http://<this computer's IP address>:3000` on the phone (on a Mac the IP is under System Settings, Wi-Fi, Details). Use the production build for this: the dev server refuses requests from other devices by default.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## What it does
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+- Two decks ship inside the app (`public/decks/`): Clinical Chemistry 1 (458 cards) and Clear Copy (505 cards).
+- Tap an option to answer; the reviewer's answer turns green, a wrong pick turns red. Then rate the card Again / Hard / Good / Easy and it comes back after the interval shown on the button.
+- Cards with no options are flip cards: Show answer, then rate.
+- Every card is ready to study by default. Settings can set a daily limit of new cards instead; with a limit on, "Study all new cards" on the deck page lifts it for the day.
+- Undo takes back the last rating.
+- Flag a card, add your own note, or correct its answer with Flag and Edit on the card.
+- Each deck has a page with its progress (not started, learning, reviewing, known well), the cards missed today, the ten cards missed most, and the flagged cards, each with a button to go back over them. That review does not change the schedule.
+- Rename a deck from its page.
+- Settings: no daily limit or a number of new cards a day, shuffle new cards, shuffle answer options (options that point at each other, like "All of the above", keep their order).
+- Add deck loads any Anki `.apkg` file. Decks made elsewhere are flip cards.
+- Keyboard: `A`-`J` pick an option, `Space` shows the answer or moves on, `1`-`4` rate, `U` undoes, `Esc` goes back.
 
-## Deploy on Vercel
+## Where things live
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+- `lib/apkg.ts` reads an `.apkg` (zip + SQLite) into cards. `public/sqljs/` is sql.js 1.17.0, copied from `node_modules/sql.js/dist`.
+- `lib/srs.ts` is the review scheduler; `lib/store.ts` saves decks in IndexedDB and progress in localStorage.
+- `lib/cards.ts` holds the pure helpers: your corrections, option shuffling, misses and progress.
+- Screens: `app/app.tsx` (first screen and routing), `app/deck.tsx` (deck page), `app/study.tsx` (study), `app/drill.tsx` (review of missed and flagged cards), `app/card.tsx` (the card itself).
+- To ship another deck, put the `.apkg` in `public/decks/` and add a line to `public/decks/manifest.json`. Bump `version` there to make browsers re-read a deck you replaced.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Limits
+
+- Decks and progress stay in the browser they were used in. A phone and a laptop each keep their own progress.
+- `.apkg` files exported in Anki's newer format are refused with a message: export with "Support older Anki versions" ticked.
+
+## Deploy to Netlify
+
+Putting the app on Netlify gives you a web address that works from any phone or computer. The free plan is enough. The settings are already in `netlify.toml`, so there is nothing to configure.
+
+Build the app first. This creates a folder called `out` that holds the whole site:
+
+```bash
+npm install
+npm run build
+```
+
+Then pick one of these:
+
+1. **Drag and drop.** Sign in at <https://app.netlify.com/drop> and drag the `out` folder onto the page. To update the site later, run `npm run build` again and drag the new `out` folder onto the drop area at the bottom of the site's Deploys page.
+2. **One command.** Run `npx netlify-cli deploy --prod` in this folder. The first time, it opens the browser so you can log in and asks whether to create a new project: say yes. It builds and uploads for you. Run the same command again to update.
+3. **From Git.** Push this folder to GitHub, then in Netlify choose Add new project, Import an existing project, and pick the repository. Keep the settings Netlify fills in (build command `npm run build`, publish directory `out`). Every push updates the site.
+
+Good to know:
+
+- Study progress and added decks stay in the browser they were made in. The deployed site starts empty on each device, and nothing you studied on this computer moves over.
+- Drag and drop uploads only the `out` folder, so the caching and security headers in `netlify.toml` are not applied. The app works the same; the other two ways apply them.
+- To change the decks that ship with the app, edit `public/decks/` as described above, build again and redeploy.

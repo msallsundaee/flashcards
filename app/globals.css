@@ -1,49 +1,935 @@
+/* Reagent label: deep navy shell, label-white stock, ink rules. Blue new, orange learning, green review; red for a wrong pick and Again. */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+  --shell: #13213b;
+  --shell-raised: #1f3157;
+  --shell-line: #5f7399;
+  --shell-text: #eef2f8;
+  --shell-text-2: #b9c4d8;
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
+  --label: #f5f6f2;
+  --label-2: #e7e8e1;
+  --paper: #ffffff;
+  --rule: #c2c5bb;
+  --ink: #14171a;
+  --ink-2: #474c52;
 
-html {
-  height: 100%;
-}
+  --new: #1d4ed8;
+  --learning: #c2410c;
+  --review: #15803d;
+  --wrong: #b91c1c;
+  /* The same states where they sit on the dark shell. */
+  --new-lit: #8fb4ff;
+  --learning-lit: #ffab73;
+  --review-lit: #7fd99a;
+  --focus: #ffc46b;
 
-html,
-body {
-  max-width: 100vw;
-  overflow-x: hidden;
-}
-
-body {
-  min-height: 100%;
-  display: flex;
-  flex-direction: column;
-  color: var(--foreground);
-  background: var(--background);
-  font-family: Arial, Helvetica, sans-serif;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+  --condensed: 70%;
+  --radius: 6px;
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 * {
   box-sizing: border-box;
-  padding: 0;
   margin: 0;
+  padding: 0;
 }
 
-a {
+html {
+  height: 100%;
+  background: var(--shell);
+  scrollbar-color: var(--shell-line) var(--shell);
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  min-height: 100%;
+  overflow-x: clip;
+  background: var(--shell);
+  color: var(--shell-text);
+  font-family: var(--font-archivo), "Helvetica Neue", Arial, sans-serif;
+  font-size: 1.0625rem;
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background: var(--focus);
+  color: var(--ink);
+}
+
+button {
+  font: inherit;
   color: inherit;
-  text-decoration: none;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+button:disabled {
+  cursor: default;
+}
+:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 6px var(--focus);
 }
 
-@media (prefers-color-scheme: dark) {
-  html {
-    color-scheme: dark;
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ---------- The label: band, body, lot line ---------- */
+
+.label {
+  background: var(--label);
+  color: var(--ink);
+  border-radius: var(--radius);
+  overflow: hidden;
+  box-shadow:
+    0 1px 2px rgb(0 0 0 / 0.35),
+    0 18px 28px -18px rgb(0 0 0 / 0.7);
+}
+
+.band {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 54px;
+  padding: 8px 16px;
+  color: #fff;
+  background: var(--new);
+}
+[data-state="learning"] > .band {
+  background: var(--learning);
+}
+[data-state="review"] > .band {
+  background: var(--review);
+}
+.band-ink {
+  background: var(--ink);
+  color: var(--label);
+}
+.band-state {
+  font-size: 0.9375rem;
+  font-weight: 800;
+  font-stretch: var(--condensed);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.band-name {
+  font-size: 1.375rem;
+  font-weight: 700;
+  font-stretch: 78%;
+  line-height: 1.15;
+  text-wrap: balance;
+}
+.band-no {
+  flex: none;
+  font-size: 1.875rem;
+  font-weight: 800;
+  font-stretch: 66%;
+  line-height: 1;
+}
+.band-no small {
+  font-size: 0.875rem;
+  font-weight: 500;
+  font-stretch: 80%;
+  opacity: 0.85;
+}
+
+.lot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 16px;
+  margin: 0 16px;
+  padding: 9px 0 11px;
+  border-top: 1.5px solid var(--ink);
+  font-size: 0.75rem;
+  font-weight: 600;
+  font-stretch: 78%;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.lot-actions {
+  flex: none;
+  display: flex;
+  gap: 18px;
+  margin-left: auto;
+}
+.link {
+  margin: -10px -4px;
+  padding: 10px 4px;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  text-decoration: underline;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 3px;
+}
+.link:hover,
+.link[aria-pressed="true"] {
+  text-decoration-thickness: 2.5px;
+}
+
+/* ---------- Buttons ---------- */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 52px;
+  padding: 0 18px;
+  border-radius: var(--radius);
+  font-size: 1.0625rem;
+  font-weight: 700;
+  transition:
+    background-color 160ms var(--ease),
+    border-color 160ms var(--ease),
+    transform 160ms var(--ease);
+}
+.btn:active:not(:disabled) {
+  transform: translateY(1px);
+}
+.btn:disabled {
+  opacity: 0.55;
+}
+.btn svg,
+.icon-btn svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.btn-ink {
+  width: 100%;
+  background: var(--ink);
+  color: var(--label);
+}
+.btn-ink:hover {
+  background: #2c3238;
+}
+.btn-line {
+  width: 100%;
+  border: 1.5px solid var(--ink);
+}
+.btn-line:hover {
+  background: var(--label-2);
+}
+.btn-shell,
+.icon-btn {
+  min-height: 44px;
+  border: 1.5px solid var(--shell-line);
+  border-radius: var(--radius);
+  color: var(--shell-text);
+}
+.btn-shell:hover:not(:disabled),
+.icon-btn:hover {
+  background: var(--shell-raised);
+  border-color: var(--shell-text-2);
+}
+.btn-label {
+  width: 100%;
+  min-height: 64px;
+  background: var(--label);
+  color: var(--ink);
+}
+.btn-label:hover {
+  background: var(--paper);
+}
+.icon-btn:disabled {
+  opacity: 0.4;
+}
+.head-end {
+  margin-left: auto;
+}
+.icon-btn {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  transition: background-color 160ms var(--ease);
+}
+kbd {
+  font: inherit;
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 1px 6px;
+  border: 1.5px solid currentColor;
+  border-radius: 4px;
+  opacity: 0.75;
+}
+/* Keyboard hints only where there is a keyboard. */
+@media not ((hover: hover) and (pointer: fine)) {
+  kbd,
+  .keys-only {
+    display: none;
+  }
+}
+@media (hover: hover) and (pointer: fine) {
+  .touch-only {
+    display: none;
+  }
+}
+
+/* ---------- Form controls ---------- */
+
+input[type="number"],
+input[type="text"],
+textarea,
+select {
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 12px;
+  border: 1.5px solid var(--ink);
+  border-radius: var(--radius);
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  font-size: 1rem;
+}
+textarea {
+  resize: vertical;
+}
+fieldset {
+  min-width: 0;
+  border: 0;
+}
+legend,
+.field {
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+legend {
+  margin-bottom: 4px;
+}
+.field {
+  display: grid;
+  gap: 6px;
+}
+.check {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  min-height: 44px;
+  padding: 10px 0;
+  cursor: pointer;
+}
+.check input {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  margin-top: 1px;
+  accent-color: var(--ink);
+}
+.check b {
+  flex: none;
+  min-width: 1.2em;
+  text-transform: uppercase;
+}
+.check img {
+  margin-top: 0;
+  max-height: 120px;
+}
+.field-error {
+  color: var(--wrong);
+  font-weight: 600;
+}
+
+/* ---------- Deck shelf ---------- */
+
+.shelf {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: max(20px, env(safe-area-inset-top)) 16px 40px;
+}
+.shelf-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+.shelf-tools {
+  display: flex;
+  gap: 8px;
+}
+.shelf-tools .btn {
+  padding: 0 14px;
+}
+.settings {
+  margin-bottom: 16px;
+}
+.settings-body {
+  display: grid;
+  gap: 6px;
+  max-width: 62ch;
+  padding: 18px 16px 12px;
+}
+.settings-body .field {
+  max-width: 16rem;
+  margin-bottom: 6px;
+}
+.deck-actions {
+  display: grid;
+  gap: 8px;
+}
+.shelf-head h1 {
+  font-size: 2.125rem;
+  font-weight: 800;
+  font-stretch: 68%;
+  letter-spacing: 0.02em;
+  line-height: 1;
+}
+.shelf-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+  gap: 16px;
+  list-style: none;
+}
+.deck {
+  display: flex;
+  flex-direction: column;
+}
+.deck-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 18px 16px;
+}
+.deck-status {
+  color: var(--ink-2);
+}
+.tally {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+.tally dt {
+  font-size: 0.75rem;
+  font-weight: 600;
+  font-stretch: 78%;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+.tally dd {
+  font-size: 2rem;
+  font-weight: 800;
+  font-stretch: 66%;
+  line-height: 1.1;
+}
+.tally [data-state="new"] dd {
+  color: var(--new);
+}
+.tally [data-state="learning"] dd {
+  color: var(--learning);
+}
+.tally [data-state="review"] dd {
+  color: var(--review);
+}
+.tally [data-state][data-empty] dd {
+  color: var(--ink-2);
+}
+.is-loading .deck-status {
+  animation: breathe 1.4s ease-in-out infinite alternate;
+}
+.shelf-note {
+  margin-top: 24px;
+  max-width: 60ch;
+  font-size: 0.9375rem;
+  color: var(--shell-text-2);
+}
+.notice {
+  margin-bottom: 16px;
+  padding: 12px 14px;
+  border: 1.5px solid var(--wrong);
+  border-radius: var(--radius);
+  background: #fbe9e7;
+  color: #6f1616;
+  font-weight: 500;
+}
+
+/* ---------- Study ---------- */
+
+.study {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 0 14px;
+}
+.study-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: max(14px, env(safe-area-inset-top)) 0 12px;
+}
+.study-title {
+  min-width: 0;
+}
+.study-title h1 {
+  font-size: 1.375rem;
+  font-weight: 700;
+  font-stretch: 78%;
+  line-height: 1.15;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.study-counts {
+  display: flex;
+  gap: 12px;
+  font-size: 0.875rem;
+  color: var(--shell-text-2);
+}
+.study-counts [data-state="new"] b {
+  color: var(--new-lit);
+}
+.study-counts [data-state="learning"] b {
+  color: var(--learning-lit);
+}
+.study-counts [data-state="review"] b {
+  color: var(--review-lit);
+}
+
+.ticks {
+  display: flex;
+  gap: 3px;
+  height: 5px;
+  margin-bottom: 14px;
+}
+.ticks i {
+  flex: 1;
+  min-width: 0;
+  border-radius: 1px;
+  background: var(--shell-line);
+  transition: background-color 200ms var(--ease);
+}
+.ticks[data-dense="1"] {
+  gap: 1px;
+}
+.ticks[data-dense="2"] {
+  gap: 0;
+}
+.ticks [data-at="done"] {
+  background: var(--shell-text);
+}
+.ticks [data-at="now"] {
+  background: var(--new-lit);
+}
+.ticks [data-at="now"][data-state="learning"] {
+  background: var(--learning-lit);
+}
+.ticks [data-at="now"][data-state="review"] {
+  background: var(--review-lit);
+}
+
+.stack {
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+/* The next card is already there, beneath the current one. The label fills the stack, so its lot line rests on the dock. */
+.sheet {
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 8px; /* room for the sheet beneath, so the dock never covers it */
+}
+.sheet[data-last]::before {
+  display: none;
+}
+.sheet::before {
+  content: "";
+  position: absolute;
+  inset: 12px 8px -8px;
+  border-radius: var(--radius);
+  background: #cfcdc2;
+}
+.sheet .card {
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  animation: rise 220ms var(--ease);
+}
+.sheet .card-body {
+  flex: 1;
+}
+.leaving {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 2;
+  pointer-events: none;
+  animation: slide-off 240ms cubic-bezier(0.5, 0, 0.9, 0.4) forwards;
+}
+@keyframes rise {
+  from {
+    transform: translateY(8px) scale(0.975);
+  }
+}
+@keyframes slide-off {
+  to {
+    transform: translateX(-118%) rotate(-5deg);
+  }
+}
+@keyframes breathe {
+  to {
+    opacity: 0.5;
+  }
+}
+
+.card-body {
+  padding: 18px 16px 20px;
+}
+.prompt {
+  font-size: 1.1875rem;
+  font-weight: 600;
+  line-height: 1.36;
+  overflow-wrap: anywhere;
+}
+/* A shared heading that applies to a group of questions. */
+.prompt .ctx {
+  margin-bottom: 12px;
+  padding-bottom: 12px;
+  border-bottom: 1.5px solid var(--rule);
+  font-size: 1rem;
+  font-weight: 500;
+  color: var(--ink-2);
+}
+/* When the shared heading is the whole question, it reads as the question. */
+.prompt:not(:has(.q:not(:empty))) .ctx {
+  font-size: inherit;
+  font-weight: 600;
+  color: var(--ink);
+}
+.card img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin-top: 10px;
+  border: 1.5px solid var(--rule);
+  border-radius: 4px;
+  background: var(--paper);
+}
+.options {
+  display: grid;
+  gap: 8px;
+  margin-top: 16px;
+  list-style: none;
+}
+.option {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 52px;
+  padding: 10px 12px;
+  border: 1.5px solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 1.0625rem;
+  line-height: 1.3;
+  text-align: left;
+  transition:
+    border-color 160ms var(--ease),
+    background-color 160ms var(--ease);
+}
+.option b {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: 1.5px solid var(--ink);
+  border-radius: 3px;
+  font-size: 0.875rem;
+  font-stretch: 78%;
+  text-transform: uppercase;
+}
+.option img {
+  margin: 0;
+  border: 0;
+}
+.option:not([aria-disabled]):hover {
+  border-color: var(--ink);
+}
+.option:not([aria-disabled]):active {
+  background: var(--label-2);
+}
+.option[aria-disabled] {
+  cursor: default;
+}
+.option[aria-disabled]:not([data-result]) {
+  background: transparent;
+  color: var(--ink-2);
+}
+.option[data-result="right"] {
+  border-color: var(--review);
+  background: #e2f3e7;
+  font-weight: 600;
+}
+.option[data-result="right"] b {
+  border-color: var(--review);
+  background: var(--review);
+  color: #fff;
+}
+.option[data-result="wrong"] {
+  border-color: var(--wrong);
+  background: #fbe7e4;
+}
+.option[data-result="wrong"] b {
+  border-color: var(--wrong);
+  background: var(--wrong);
+  color: #fff;
+}
+.answer {
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1.5px dashed var(--ink);
+  font-size: 1.0625rem;
+  overflow-wrap: anywhere;
+}
+.answer .ans {
+  font-size: 1.375rem;
+  font-weight: 700;
+  color: var(--review);
+}
+.answer ol,
+.answer ul {
+  padding-left: 1.4em;
+}
+.answer li + li {
+  margin-top: 6px;
+}
+/* The source line the converter adds after the answer. */
+.answer > div:last-child:not(.ans) {
+  margin-top: 14px;
+  font-size: 0.875rem;
+  color: var(--ink-2);
+}
+.note {
+  margin-top: 14px;
+  padding: 10px 12px;
+  border-left: 3px solid var(--ink);
+  background: var(--label-2);
+  font-size: 1rem;
+  white-space: pre-wrap;
+}
+.editor-body {
+  display: grid;
+  gap: 16px;
+  padding: 18px 16px 20px;
+}
+.editor-q {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+  font-weight: 600;
+}
+.editor-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.editor-body > .link {
+  justify-self: start;
+  margin: 0;
+  font-size: 0.9375rem;
+}
+.done .prompt {
+  font-weight: 500;
+  max-width: 44ch;
+}
+.done-actions {
+  display: grid;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.dock {
+  position: sticky;
+  bottom: 0;
+  z-index: 3;
+  margin-top: auto;
+  padding: 22px 0 max(14px, env(safe-area-inset-bottom));
+  background: linear-gradient(to bottom, transparent, var(--shell) 14px);
+}
+.dock-hint {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 64px;
+  text-align: center;
+  color: var(--shell-text-2);
+}
+.ratings {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+}
+.rating {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  min-height: 64px;
+  border-radius: var(--radius);
+  color: #fff;
+  background: var(--wrong);
+  transition:
+    filter 160ms var(--ease),
+    transform 160ms var(--ease);
+}
+.rating[data-rating="hard"] {
+  background: var(--learning);
+}
+.rating[data-rating="good"] {
+  background: var(--review);
+}
+.rating[data-rating="easy"] {
+  background: var(--new);
+}
+.rating:hover {
+  filter: brightness(1.12);
+}
+.rating:active {
+  transform: translateY(1px);
+}
+.rating span {
+  font-size: 0.9375rem;
+  font-weight: 800;
+  font-stretch: var(--condensed);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.rating em {
+  font-style: normal;
+  font-size: 0.875rem;
+}
+.rating kbd {
+  position: absolute;
+  top: 6px;
+  left: 9px;
+  border: 0;
+  padding: 0;
+  opacity: 1;
+}
+
+@media (min-width: 720px) {
+  .study {
+    padding: 0 24px;
+  }
+  .study-head {
+    padding-top: 28px;
+  }
+  .card .band,
+  .editor .band {
+    min-height: 64px;
+    padding: 8px 28px;
+  }
+  .editor-body {
+    padding: 28px 28px 30px;
+  }
+  .card .band-no {
+    font-size: 2.375rem;
+  }
+  .card-body {
+    padding: 28px 28px 30px;
+  }
+  .card .lot {
+    margin: 0 28px;
+  }
+  .prompt {
+    font-size: 1.375rem;
+  }
+  .shelf {
+    padding: 48px 32px 64px;
+  }
+  .shelf-head {
+    margin-bottom: 28px;
+  }
+  .done-actions {
+    grid-template-columns: 1fr 1fr;
+  }
+  .option {
+    min-height: 56px;
+    font-size: 1.125rem;
+  }
+}
+
+/* With a mouse the ratings follow the card. On touch screens they stay pinned to the bottom edge,
+   so the most repeated tap never moves. */
+@media (min-width: 720px) and (hover: hover) and (pointer: fine) {
+  .stack {
+    flex: none;
+  }
+  .dock {
+    margin-top: 0;
+  }
+}
+
+/* Landscape tablets and laptops: question (and its image) on the left, options and ratings on the right. */
+@media (min-width: 1000px) {
+  .study:has(.options) {
+    max-width: 1120px;
+  }
+  .card-body:has(.options) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: 36px;
+    align-items: start;
+    align-content: start;
+  }
+  .card-body:has(.options) .options {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    margin-top: 0;
+  }
+  .card-body:has(.options) .answer {
+    grid-column: 1;
+  }
+  .study:has(.options) .dock {
+    margin-left: calc(50% + 18px);
+    margin-right: 28px;
+  }
+}
+
+/* A phone on its side: the pinned ratings would cover a third of the screen. */
+@media (max-height: 520px) {
+  .dock {
+    position: static;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+  .leaving {
+    display: none;
   }
 }

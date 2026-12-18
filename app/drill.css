@@ -1,0 +1,29 @@
+/* Review of missed and flagged cards: only what globals.css does not already give. */
+
+/* Two buttons side by side in the dock, the same height as the rating bands. */
+.drill-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+.drill-pair .btn {
+  width: 100%;
+  min-height: 64px;
+}
+.drill-score {
+  font-size: 3.5rem;
+  font-weight: 800;
+  font-stretch: 66%;
+  line-height: 1;
+}
+.drill-score small {
+  font-size: 1.125rem;
+  font-weight: 500;
+  font-stretch: 80%;
+  color: var(--ink-2);
+}
+@media (min-width: 720px) {
+  .drill-score {
+    font-size: 4.5rem;
+  }
+}

@@ -1,0 +1,175 @@
+/* Deck page: one deck's day, its progress, its misses, and the two extra ways to study it. */
+
+.dp {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 0 16px 40px;
+}
+.dp-rename {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.dp-rename input {
+  grid-column: 1 / -1;
+}
+.dp-rename .btn {
+  width: 100%;
+  min-height: 44px;
+}
+.dp .study-head:has(.dp-rename) {
+  align-items: flex-start;
+}
+.dp-grid {
+  display: grid;
+  gap: 16px;
+  margin-top: 8px;
+}
+.dp-body {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 18px 16px;
+}
+
+/* ---------- Progress ---------- */
+
+.dp-bar {
+  display: flex;
+  gap: 2px;
+  height: 16px;
+  border-radius: 3px;
+  overflow: hidden;
+}
+.dp-bar i {
+  min-width: 3px;
+  background: var(--rule);
+}
+.dp-bar [data-part="learning"],
+.dp-legend [data-part="learning"] i {
+  background: var(--learning);
+}
+.dp-bar [data-part="reviewing"],
+.dp-legend [data-part="reviewing"] i {
+  background: color-mix(in srgb, var(--review) 45%, var(--label));
+}
+.dp-bar [data-part="known"],
+.dp-legend [data-part="known"] i {
+  background: var(--review);
+}
+.dp-legend > div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 9px 0;
+  border-top: 1.5px solid var(--rule);
+}
+.dp-legend > div:first-child {
+  border-top: 0;
+  padding-top: 0;
+}
+.dp-legend > div:last-child {
+  padding-bottom: 0;
+}
+.dp-legend dt {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  font-weight: 600;
+}
+.dp-legend dt i {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  border-radius: 2px;
+  background: var(--rule);
+}
+.dp-legend small {
+  display: block;
+  font-size: 0.875rem;
+  font-weight: 400;
+  color: var(--ink-2);
+}
+.dp-legend dd {
+  flex: none;
+  color: var(--ink-2);
+}
+.dp-legend dd b {
+  margin-right: 4px;
+  font-size: 1.375rem;
+  font-weight: 800;
+  font-stretch: 66%;
+  color: var(--ink);
+}
+
+/* ---------- Missed and flagged ---------- */
+
+.dp-sub {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  font-stretch: 78%;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+.dp-sub b {
+  font-size: 2rem;
+  font-weight: 800;
+  font-stretch: 66%;
+  letter-spacing: 0;
+  line-height: 1.1;
+  color: var(--ink);
+}
+.dp-list {
+  list-style: none;
+  border-top: 1.5px solid var(--rule);
+}
+.dp-sub + .dp-list {
+  margin-top: -8px;
+}
+.dp-list li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1.5px solid var(--rule);
+}
+.dp-list b,
+.dp-times {
+  font-size: 1.125rem;
+  font-weight: 800;
+  font-stretch: 66%;
+}
+.dp-q {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  font-size: 0.9375rem;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+@media (min-width: 720px) {
+  .dp {
+    padding: 0 32px 64px;
+  }
+  /* Two columns that keep reading order: Today and Progress come first, nothing leaves a gap. */
+  .dp-grid {
+    display: block;
+    columns: 2;
+    column-gap: 16px;
+  }
+  .dp-grid > section {
+    break-inside: avoid;
+    margin-bottom: 16px;
+  }
+}

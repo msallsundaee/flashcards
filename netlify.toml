@@ -1,0 +1,38 @@
+# Static site: `next build` with output: "export" (next.config.ts) writes plain files to out/.
+
+[build]
+  command = "npm run build"
+  publish = "out"
+
+[build.environment]
+  # Next 16.5 needs Node >= 20.9; 24 is the version the build was checked with.
+  NODE_VERSION = "24"
+  # No server code, so skip Netlify's Next.js adapter and publish out/ as plain files.
+  NETLIFY_NEXT_PLUGIN_SKIP = "true"
+
+# No Content-Security-Policy on purpose: cards use inline data: images and sql.js needs WebAssembly.
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    X-Frame-Options = "DENY"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+
+# Next puts a content hash (or the build id) in every name under here, so they never change.
+[[headers]]
+  for = "/_next/static/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+# These keep the same URL when their content changes (a replaced deck, a sql.js upgrade),
+# so the browser must check with the server each time; unchanged files cost only a 304.
+# Do not cache .apkg files for long unless lib/store.ts starts fetching them with ?v=<version>.
+[[headers]]
+  for = "/decks/*"
+  [headers.values]
+    Cache-Control = "public, max-age=0, must-revalidate"
+
+[[headers]]
+  for = "/sqljs/*"
+  [headers.values]
+    Cache-Control = "public, max-age=0, must-revalidate"

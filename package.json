@@ -5,10 +5,12 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "start": "next start",
-    "lint": "eslint"
+    "start": "npx serve@latest out",
+    "lint": "eslint",
+    "test": "node --test lib/*.test.ts"
   },
   "dependencies": {
+    "fflate": "^0.8.4",
     "next": "16.5.3",
     "react": "19.3.1",
     "react-dom": "19.3.1"
