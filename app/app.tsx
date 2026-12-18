@@ -102,7 +102,7 @@ export default function App() {
   return (
     <main className="shelf">
       {settings && decks && decks.length > 0 && (
-        <Hello key={`${decks.length}:${settings.newPerDay}`} decks={decks} settings={settings} onStudy={(id) => go(`deck=${encodeURIComponent(id)}&mode=study`)} />
+        <Hello key={`${decks.length}:${settings.newPerDay}`} decks={decks} settings={settings} />
       )}
 
       <header className="shelf-head">
@@ -302,18 +302,14 @@ function DeckLabel({ deck, index, settings, onOpen, onDelete }: { deck: Deck; in
   );
 }
 
-/** The top of the shelf: a greeting and a button into the deck with the most waiting. */
-function Hello({ decks, settings, onStudy }: { decks: Deck[]; settings: Settings; onStudy: (deckId: string) => void }) {
+/** The top of the shelf: a greeting and how much is waiting. */
+function Hello({ decks, settings }: { decks: Deck[]; settings: Settings }) {
   // Read once on mount: the shelf remounts whenever a study session ends.
   const [now] = useState(() => {
-    const waiting = decks.map((deck) => ({ deck, ...today(deck, settings) }));
-    const next = [...waiting].sort((a, b) => b.total - a.total)[0];
     const hour = new Date().getHours();
     return {
       greeting: hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening",
-      total: waiting.reduce((n, w) => n + w.total, 0),
-      next: next.deck,
-      started: next.unseen < next.ids.length,
+      total: decks.reduce((n, deck) => n + today(deck, settings).total, 0),
     };
   });
   const { total } = now;
@@ -332,11 +328,6 @@ function Hello({ decks, settings, onStudy }: { decks: Deck[]; settings: Settings
             "All done for today."
           )}
         </p>
-        {total > 0 && (
-          <button className="btn btn-label hello-go" onClick={() => onStudy(now.next.id)}>
-            {now.started ? "Continue" : "Start"} {now.next.name}
-          </button>
-        )}
       </div>
     </section>
   );
