@@ -5,7 +5,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import type { Card, Deck } from "@/lib/apkg";
 import { addMiss, missedToday, mostMissed, optionOrder, present, type Edit } from "@/lib/cards";
 import { loadEdits, loadMisses, loadSettings, saveEdits, saveMisses } from "@/lib/store";
-import { CardTools, Editor, Face, dense, typing, type Band } from "./card";
+import { CardTools, Dialog, Editor, Face, dense, typing, type Band } from "./card";
 import { AnswerHint } from "./study";
 
 // Going back over missed or flagged cards. It never touches the review schedule; wrong answers still count as misses.
@@ -231,20 +231,6 @@ function ReviewCard(props: {
     return () => window.removeEventListener("keydown", onKey);
   });
 
-  if (editing) {
-    return (
-      <Editor
-        card={card}
-        n={props.n}
-        edit={edit}
-        onCancel={() => setEditing(false)}
-        onSave={(e) => {
-          onEdit(e);
-          setEditing(false);
-        }}
-      />
-    );
-  }
   return (
     <>
       <div className="sheet" data-last={props.last || undefined}>
@@ -289,6 +275,18 @@ function ReviewCard(props: {
           </div>
         )}
       </div>
+      <Dialog open={editing} onClose={() => setEditing(false)} label={`Edit card ${props.n}`}>
+        <Editor
+          card={card}
+          n={props.n}
+          edit={edit}
+          onCancel={() => setEditing(false)}
+          onSave={(e) => {
+            onEdit(e);
+            setEditing(false);
+          }}
+        />
+      </Dialog>
     </>
   );
 }

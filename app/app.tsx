@@ -7,6 +7,7 @@ import { deleteDeck, importFile, listDecks, loadSettings, renameDeck, allowMore,
 import DeckPage from "./deck";
 import Drill from "./drill";
 import Study from "./study";
+import { Dialog } from "./card";
 import "./shelf.css";
 
 // The open deck and mode live in the URL (?deck=id&mode=study) so the browser's Back button works.
@@ -107,7 +108,7 @@ export default function App() {
       <header className="shelf-head">
         <h1>Decks</h1>
         <div className="shelf-tools">
-          <button className="btn btn-shell" onClick={() => setShowSettings((v) => !v)} aria-expanded={showSettings} disabled={!settings}>
+          <button className="btn btn-shell" onClick={() => setShowSettings(true)} aria-haspopup="dialog" disabled={!settings}>
             Settings
           </button>
           <button className="btn btn-shell" onClick={() => fileInput.current?.click()} disabled={!!reading}>
@@ -126,9 +127,8 @@ export default function App() {
         </p>
       )}
 
-      {/* Always mounted so it can open and close with a transition; inert while closed. */}
       {settings && (
-        <div className="settings-wrap" data-open={showSettings || undefined} inert={!showSettings}>
+        <Dialog open={showSettings} onClose={() => setShowSettings(false)} label="Settings">
           <section className="label settings">
           <div className="band band-ink">
             <h2 className="band-state">Settings</h2>
@@ -161,15 +161,15 @@ export default function App() {
                 Shuffle the answer options. Options that point at each other, like &ldquo;All of the above&rdquo;, keep their order.
               </span>
             </label>
+            <button className="btn btn-ink" onClick={() => setShowSettings(false)}>
+              Done
+            </button>
           </div>
           <div className="lot">
             <span>Saved as you change them</span>
-            <button className="link" onClick={() => setShowSettings(false)}>
-              Close
-            </button>
           </div>
           </section>
-        </div>
+        </Dialog>
       )}
 
       <ul className="shelf-list">
@@ -268,32 +268,36 @@ function DeckLabel({ deck, index, settings, onOpen, onDelete }: { deck: Deck; in
         </div>
       </div>
       <div className="lot">
-        {confirming ? (
-          <>
-            <span>Delete this deck and its progress?</span>
-            <span className="lot-actions">
-              <button className="link" onClick={onDelete}>
-                Delete
-              </button>
-              <button className="link" onClick={() => setConfirming(false)}>
-                Keep
-              </button>
-            </span>
-          </>
-        ) : (
-          <>
-            <span>
-              {now.started}% started · {now.known}% known well
-            </span>
-            {!deck.builtIn && (
-              <button className="link" onClick={() => setConfirming(true)}>
-                Delete
-              </button>
-            )}
-          </>
+        <span>
+          {now.started}% started · {now.known}% known well
+        </span>
+        {!deck.builtIn && (
+          <button className="link" onClick={() => setConfirming(true)}>
+            Delete
+          </button>
         )}
       </div>
      </article>
+      <Dialog open={confirming} onClose={() => setConfirming(false)} label="Delete deck">
+        <section className="label">
+          <div className="band band-ink">
+            <h2 className="band-state">Delete deck</h2>
+          </div>
+          <div className="dialog-body">
+            <p>
+              Delete <b>{deck.name}</b>? Its progress, notes and flags go with it. This cannot be undone.
+            </p>
+            <div className="dialog-actions">
+              <button className="btn btn-danger" onClick={onDelete}>
+                Delete
+              </button>
+              <button className="btn btn-line" data-focus onClick={() => setConfirming(false)}>
+                Keep
+              </button>
+            </div>
+          </div>
+        </section>
+      </Dialog>
     </li>
   );
 }

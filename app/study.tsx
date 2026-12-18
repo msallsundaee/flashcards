@@ -5,7 +5,7 @@ import type { Card, Deck } from "@/lib/apkg";
 import { addMiss, optionOrder, present, shuffled, type Edit } from "@/lib/cards";
 import { RATINGS, intervalLabel, nextState, pickNext, type CardState, type Rating } from "@/lib/srs";
 import { loadEdits, loadMisses, loadProgress, loadSettings, newToday, saveEdits, saveMisses, saveNewToday, saveProgress, studyAllToday, allowMore } from "@/lib/store";
-import { CardTools, Editor, Face, dense, typing, type Band } from "./card";
+import { CardTools, Dialog, Editor, Face, dense, typing, type Band } from "./card";
 
 type Kind = "new" | "learning" | "review";
 const KIND_LABEL: Record<Kind, string> = { new: "New", learning: "Learning", review: "Review" };
@@ -247,21 +247,6 @@ function CardView(props: {
     return () => window.removeEventListener("keydown", onKey);
   });
 
-  // Editing takes the card's place: the editor lists the options itself.
-  if (editing) {
-    return (
-      <Editor
-        card={card}
-        n={props.n}
-        edit={edit}
-        onCancel={() => setEditing(false)}
-        onSave={(e) => {
-          onEdit(e);
-          setEditing(false);
-        }}
-      />
-    );
-  }
 
   return (
     <>
@@ -302,6 +287,18 @@ function CardView(props: {
           </button>
         )}
       </div>
+      <Dialog open={editing} onClose={() => setEditing(false)} label={`Edit card ${props.n}`}>
+        <Editor
+          card={card}
+          n={props.n}
+          edit={edit}
+          onCancel={() => setEditing(false)}
+          onSave={(e) => {
+            onEdit(e);
+            setEditing(false);
+          }}
+        />
+      </Dialog>
     </>
   );
 }

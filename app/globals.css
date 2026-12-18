@@ -227,6 +227,14 @@ button:disabled {
 .btn-line:hover {
   background: var(--label-2);
 }
+.btn-danger {
+  width: 100%;
+  background: var(--wrong);
+  color: #fff;
+}
+.btn-danger:hover {
+  background: #991b1b;
+}
 .btn-shell,
 .icon-btn {
   min-height: 44px;
@@ -367,9 +375,6 @@ legend {
 }
 .shelf-tools .btn {
   padding: 0 14px;
-}
-.settings {
-  margin-bottom: 16px;
 }
 .settings-body {
   display: grid;
@@ -733,7 +738,7 @@ legend {
   font-size: 1rem;
   white-space: pre-wrap;
 }
-.editor-body {
+.dialog-body {
   display: grid;
   gap: 16px;
   padding: 18px 16px 20px;
@@ -745,15 +750,50 @@ legend {
   overflow: hidden;
   font-weight: 600;
 }
-.editor-actions {
+.dialog-actions {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 10px;
 }
-.editor-body > .link {
+.dialog-body > .link {
   justify-self: start;
   margin: 0;
   font-size: 0.9375rem;
+}
+/* ---------- Pop-ups: a label lifted over the dimmed page ---------- */
+.dialog {
+  width: min(540px, calc(100vw - 32px));
+  max-width: none;
+  max-height: calc(100dvh - 32px);
+  margin: auto;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius);
+  background: none;
+  overflow: auto;
+  overscroll-behavior: contain;
+  box-shadow: 0 28px 56px -20px rgb(0 0 0 / 0.75);
+}
+.dialog[open] {
+  animation: dialog-in 200ms var(--ease);
+}
+.dialog::backdrop {
+  background: rgb(6 11 22 / 0.66);
+  animation: backdrop-in 200ms var(--ease);
+}
+.dialog > .label {
+  box-shadow: none;
+}
+@keyframes dialog-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+@keyframes backdrop-in {
+  from {
+    opacity: 0;
+  }
 }
 .done .prompt {
   font-weight: 500;
@@ -844,11 +884,11 @@ legend {
     padding-top: 28px;
   }
   .card .band,
-  .editor .band {
+  .dialog .band {
     min-height: 64px;
     padding: 8px 28px;
   }
-  .editor-body {
+  .dialog-body {
     padding: 28px 28px 30px;
   }
   .card .band-no {
@@ -925,7 +965,8 @@ legend {
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
-  *::after {
+  *::after,
+  *::backdrop {
     animation: none !important;
     transition: none !important;
   }

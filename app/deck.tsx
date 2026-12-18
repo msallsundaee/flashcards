@@ -1,6 +1,7 @@
 "use client";
 
 import "./deck.css";
+import { Dialog } from "./card";
 import { useState } from "react";
 import type { Deck } from "@/lib/apkg";
 import { KNOWN_DAYS, breakdown, missedToday, mostMissed, plain } from "@/lib/cards";
@@ -48,41 +49,19 @@ export default function DeckPage({ deck, onBack, onOpen, onRename }: { deck: Dec
             <path d="M12 4l-6 6 6 6" />
           </svg>
         </button>
-        {renaming ? (
-          <form
-            className="dp-rename"
-            onSubmit={(e) => {
-              e.preventDefault();
-              if (!name.trim()) return;
-              onRename(name.trim());
-              setRenaming(false);
-            }}
-          >
-            <input type="text" aria-label="Deck name" value={name} maxLength={60} autoFocus onChange={(e) => setName(e.target.value)} />
-            <button className="btn btn-label" type="submit" disabled={!name.trim()}>
-              Save
-            </button>
-            <button
-              className="btn btn-shell"
-              type="button"
-              onClick={() => {
-                setName(deck.name);
-                setRenaming(false);
-              }}
-            >
-              Cancel
-            </button>
-          </form>
-        ) : (
-          <>
-            <div className="study-title">
-              <h1>{deck.name}</h1>
-            </div>
-            <button className="btn btn-shell head-end" onClick={() => setRenaming(true)}>
-              Rename
-            </button>
-          </>
-        )}
+        <div className="study-title">
+          <h1>{deck.name}</h1>
+        </div>
+        <button
+          className="btn btn-shell head-end"
+          aria-haspopup="dialog"
+          onClick={() => {
+            setName(deck.name);
+            setRenaming(true);
+          }}
+        >
+          Rename
+        </button>
       </header>
 
       <div className="dp-grid">
@@ -217,6 +196,35 @@ export default function DeckPage({ deck, onBack, onOpen, onRename }: { deck: Dec
           </section>
         )}
       </div>
+      <Dialog open={renaming} onClose={() => setRenaming(false)} label="Rename deck">
+        <section className="label">
+          <div className="band band-ink">
+            <h2 className="band-state">Rename deck</h2>
+          </div>
+          <form
+            className="dialog-body"
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (!name.trim()) return;
+              onRename(name.trim());
+              setRenaming(false);
+            }}
+          >
+            <label className="field">
+              Deck name
+              <input type="text" value={name} maxLength={60} data-focus onChange={(e) => setName(e.target.value)} />
+            </label>
+            <div className="dialog-actions">
+              <button className="btn btn-ink" type="submit" disabled={!name.trim()}>
+                Save
+              </button>
+              <button className="btn btn-line" type="button" onClick={() => setRenaming(false)}>
+                Cancel
+              </button>
+            </div>
+          </form>
+        </section>
+      </Dialog>
     </main>
   );
 }

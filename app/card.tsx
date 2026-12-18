@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { Card } from "@/lib/apkg";
 import { plain, type Edit, type Quiz } from "@/lib/cards";
 
@@ -10,7 +10,7 @@ export type Band = { tone: "new" | "learning" | "review" | "ink"; label: string 
 export const dense = (n: number) => (n > 150 ? "2" : n > 60 ? "1" : undefined);
 
 /** True when a key press belongs to a form field, so study shortcuts must leave it alone. */
-export const typing = (e: KeyboardEvent) => (e.target instanceof HTMLElement && !!e.target.closest("input, textarea, select")) || !!document.querySelector(".editor");
+export const typing = (e: KeyboardEvent) => (e.target instanceof HTMLElement && !!e.target.closest("input, textarea, select")) || !!document.querySelector("dialog[open]");
 
 type FaceProps = {
   card: Card;
@@ -103,6 +103,25 @@ export function CardTools({ edit, onFlag, onEdit }: { edit: Edit | undefined; on
 }
 
 /** Inline editor: correct the answer of a multiple-choice card and keep a note on any card. */
+/** A pop-up over the page. The browser's modal <dialog> brings Escape, the focus trap and focus return. */
+export function Dialog({ open, onClose, label, children }: { open: boolean; onClose: () => void; label: string; children: ReactNode }) {
+  const ref = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    const d = ref.current!;
+    if (open && !d.open) {
+      d.showModal();
+      d.querySelector<HTMLElement>("[data-focus]")?.focus();
+    }
+    if (!open && d.open) d.close();
+  }, [open]);
+  return (
+    // The content fills the box, so a press on the dialog itself is a press on the dimmed page behind it.
+    <dialog ref={ref} className="dialog" aria-label={label} onClose={onClose} onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
+      {open && children}
+    </dialog>
+  );
+}
+
 export function Editor({ card, n, edit, onSave, onCancel }: { card: Card; n: number; edit: Edit | undefined; onSave: (e: Edit) => void; onCancel: () => void }) {
   const quiz = card.quiz;
   const [answers, setAnswers] = useState<string[]>(edit?.answers?.length ? edit.answers : (quiz?.answers ?? []));
@@ -116,7 +135,7 @@ export function Editor({ card, n, edit, onSave, onCancel }: { card: Card; n: num
         <h2 className="band-state">Edit card {n}</h2>
       </div>
       <form
-        className="editor-body"
+        className="dialog-body"
         onSubmit={(e) => {
           e.preventDefault();
           if (!invalid) onSave({ flag: edit?.flag, note: note.trim() || undefined, answers: changed ? answers : undefined });
@@ -144,7 +163,7 @@ export function Editor({ card, n, edit, onSave, onCancel }: { card: Card; n: num
           Your note (shown after you answer)
           <textarea rows={3} value={note} onChange={(e) => setNote(e.target.value)} />
         </label>
-        <div className="editor-actions">
+        <div className="dialog-actions">
           <button className="btn btn-ink" type="submit" disabled={invalid}>
             Save
           </button>
