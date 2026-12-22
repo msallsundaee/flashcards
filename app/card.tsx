@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useRef, useState, type ReactNode } from "react";
+import { Dialog as BaseDialog } from "@base-ui/react/dialog";
 import type { Card } from "@/lib/apkg";
 import { plain, type Edit, type Quiz } from "@/lib/cards";
 
@@ -10,7 +11,7 @@ export type Band = { tone: "new" | "learning" | "review" | "ink"; label: string 
 export const dense = (n: number) => (n > 150 ? "2" : n > 60 ? "1" : undefined);
 
 /** True when a key press belongs to a form field, so study shortcuts must leave it alone. */
-export const typing = (e: KeyboardEvent) => (e.target instanceof HTMLElement && !!e.target.closest("input, textarea, select")) || !!document.querySelector("dialog[open]");
+export const typing = (e: KeyboardEvent) => (e.target instanceof HTMLElement && !!e.target.closest("input, textarea, select")) || !!document.querySelector('[role="dialog"]');
 
 type FaceProps = {
   card: Card;
@@ -103,22 +104,19 @@ export function CardTools({ edit, onFlag, onEdit }: { edit: Edit | undefined; on
 }
 
 /** Inline editor: correct the answer of a multiple-choice card and keep a note on any card. */
-/** A pop-up over the page. The browser's modal <dialog> brings Escape, the focus trap and focus return. */
+/** A pop-up over the page. Base UI's modal dialog brings Escape, outside-press dismissal, the focus trap, scroll lock and focus return. */
 export function Dialog({ open, onClose, label, children }: { open: boolean; onClose: () => void; label: string; children: ReactNode }) {
-  const ref = useRef<HTMLDialogElement>(null);
-  useEffect(() => {
-    const d = ref.current!;
-    if (open && !d.open) {
-      d.showModal();
-      d.querySelector<HTMLElement>("[data-focus]")?.focus();
-    }
-    if (!open && d.open) d.close();
-  }, [open]);
+  const popup = useRef<HTMLDivElement>(null);
   return (
-    // The content fills the box, so a press on the dialog itself is a press on the dimmed page behind it.
-    <dialog ref={ref} className="dialog" aria-label={label} onClose={onClose} onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-      {open && children}
-    </dialog>
+    <BaseDialog.Root open={open} onOpenChange={(next) => !next && onClose()}>
+      {/* The portal mounts on open and unmounts after the exit transition, so the content's state resets each time. */}
+      <BaseDialog.Portal>
+        <BaseDialog.Backdrop className="dialog-backdrop" />
+        <BaseDialog.Popup ref={popup} className="dialog" aria-label={label} initialFocus={() => popup.current?.querySelector<HTMLElement>("[data-focus]") ?? true}>
+          {children}
+        </BaseDialog.Popup>
+      </BaseDialog.Portal>
+    </BaseDialog.Root>
   );
 }
 

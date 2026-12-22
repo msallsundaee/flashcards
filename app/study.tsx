@@ -13,8 +13,10 @@ const RATING_LABEL: Record<Rating, string> = { again: "Again", hard: "Hard", goo
 const kindOf = (s: CardState | undefined): Kind => (!s ? "new" : s.ivl === 0 ? "learning" : "review");
 const bandOf = (s: CardState | undefined): Band => ({ tone: kindOf(s), label: KIND_LABEL[kindOf(s)] });
 
-export default function Study({ deck, onExit }: { deck: Deck; onExit: () => void }) {
+export default function Study({ deck, limit, onExit }: { deck: Deck; limit?: number; onExit: () => void }) {
   const [settings] = useState(loadSettings);
+  // A short session stops after this many answers; "Keep going" lifts it.
+  const [cap, setCap] = useState(limit);
   // With "shuffle new cards" on, new cards arrive in a random order for this session.
   const [ids] = useState(() => (settings.shuffleNew ? shuffled(deck.cards.map((c) => c.id)) : deck.cards.map((c) => c.id)));
   const allowance = (day: { seen: number; extra: number }) => settings.newPerDay + day.extra - day.seen;
@@ -32,7 +34,9 @@ export default function Study({ deck, onExit }: { deck: Deck; onExit: () => void
   const card = deck.cards[index];
   const state = card && progress[card.id];
   const unseen = ids.filter((id) => !progress[id]).length;
-  const left = counts.fresh + counts.learning + counts.due;
+  const waiting = counts.fresh + counts.learning + counts.due;
+  const capped = cap !== undefined && done >= cap && waiting > 0;
+  const left = cap === undefined ? waiting : Math.min(waiting, Math.max(0, cap - done));
   const more = Math.min(settings.newPerDay || 20, unseen);
 
   function persist(s: typeof session) {
@@ -134,7 +138,7 @@ export default function Study({ deck, onExit }: { deck: Deck; onExit: () => void
       </div>
 
       <div className="stack">
-        {card ? (
+        {card && !capped ? (
           <CardView
             key={`${card.id}:${state?.reps ?? 0}`}
             card={card}
@@ -152,19 +156,25 @@ export default function Study({ deck, onExit }: { deck: Deck; onExit: () => void
         ) : (
           <section className="label card">
             <div className="band band-ink">
-              <h2 className="band-state">Done for today</h2>
+              <h2 className="band-state">{capped ? "Session done" : "Done for today"}</h2>
             </div>
             <div className="card-body done">
               <p className="prompt">
-                {done > 0 ? `You went through ${done} ${done === 1 ? "card" : "cards"}.` : "Nothing is due in this deck right now."} The rest come back when they are due.
+                {done > 0 ? `You went through ${done} ${done === 1 ? "card" : "cards"}.` : "Nothing is due in this deck right now."}{" "}
+                {capped ? `${waiting} more ${waiting === 1 ? "is" : "are"} waiting whenever you want ${waiting === 1 ? "it" : "them"}.` : "The rest come back when they are due."}
               </p>
               <div className="done-actions">
-                {more > 0 && (
+                {capped && (
+                  <button className="btn btn-ink" onClick={() => setCap(undefined)}>
+                    Keep going
+                  </button>
+                )}
+                {!capped && more > 0 && (
                   <button className="btn btn-ink" onClick={studyMore}>
                     Study {more} more new {more === 1 ? "card" : "cards"}
                   </button>
                 )}
-                {unseen > more && (
+                {!capped && unseen > more && (
                   <button className="btn btn-line" onClick={studyAll}>
                     Study all {unseen} new cards
                   </button>

@@ -1,0 +1,199 @@
+/* The opening screen: the mark assembles, the bolt strikes, the name is set, then it all passes the camera.
+   Every intro animation fills backwards only, so with motion off the resting state is the finished logo. */
+
+.splash {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: grid;
+  place-items: center;
+  background: var(--shell);
+  color: var(--shell-text);
+  user-select: none;
+  transition:
+    opacity 520ms var(--ease),
+    visibility 0s linear 520ms;
+  /* Failsafe: if the app never reports ready, the splash still gets out of the way. */
+  animation: splash-gone 400ms 8s forwards;
+}
+.splash-stage {
+  display: grid;
+  justify-items: center;
+  gap: 20px;
+  transition:
+    transform 520ms var(--ease),
+    filter 520ms var(--ease);
+}
+html[data-ready] .splash {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+html[data-ready] .splash-stage {
+  transform: scale(1.35);
+  filter: blur(10px);
+}
+@keyframes splash-gone {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
+/* ---------- The mark ---------- */
+
+.splash-mark {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+}
+.splash .mark {
+  width: 104px;
+  height: 104px;
+  animation: splash-kick 360ms var(--ease) 800ms;
+}
+/* Origins are in the drawing's own 48-unit space. */
+.splash .mark-front {
+  transform-origin: 19px 26px;
+  animation: splash-front 480ms var(--ease) backwards;
+}
+.splash .mark-back {
+  /* CSS transform replaces the SVG attribute, so the resting tilt is restated here. */
+  transform-origin: 27px 24px;
+  transform: rotate(10deg);
+  animation: splash-back 460ms var(--ease) 140ms backwards;
+}
+.splash .mark-band {
+  transform-origin: 3px 13px;
+  animation: splash-band 320ms var(--ease) 300ms backwards;
+}
+.splash .mark-bolt {
+  transform-origin: 19px 31px;
+  /* The one accelerating move: the bolt lands, it does not settle. */
+  animation: splash-bolt 180ms cubic-bezier(0.7, 0, 0.84, 0) 620ms backwards;
+}
+/* The shockwave, centred on the bolt. No backwards fill: it must not exist before the strike. */
+.splash-mark::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  left: -10.4%;
+  top: 14.6%;
+  width: 100%;
+  height: 100%;
+  border: 3px solid var(--new-lit);
+  border-radius: 50%;
+  opacity: 0;
+  animation: splash-ring 700ms var(--ease) 800ms;
+}
+@keyframes splash-front {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.8);
+  }
+}
+@keyframes splash-back {
+  from {
+    opacity: 0;
+    transform: rotate(0deg) translate(-8px, 2px);
+  }
+}
+@keyframes splash-band {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes splash-bolt {
+  from {
+    opacity: 0;
+    transform: scale(2.4);
+  }
+}
+@keyframes splash-kick {
+  30% {
+    transform: scale(1.06);
+  }
+}
+@keyframes splash-ring {
+  from {
+    opacity: 0.7;
+    transform: scale(0.4);
+  }
+  to {
+    opacity: 0;
+    transform: scale(2.2);
+  }
+}
+
+/* ---------- The name ---------- */
+
+.splash-name {
+  font-size: 1.875rem;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+.splash-name span {
+  display: inline-block;
+  animation: splash-letter 380ms var(--ease) backwards;
+  animation-delay: calc(820ms + var(--i) * 30ms);
+}
+.splash-name span:last-child {
+  color: var(--new-lit);
+}
+@keyframes splash-letter {
+  from {
+    opacity: 0;
+    transform: translateY(0.5em);
+    filter: blur(6px);
+  }
+}
+
+/* ---------- The loading line: only seen when the decks take a while ---------- */
+
+.splash-line {
+  width: 120px;
+  height: 3px;
+  overflow: hidden;
+  border-radius: 3px;
+  background: var(--shell-fill);
+  animation: splash-fade 400ms var(--ease) 1500ms backwards;
+}
+.splash-line i {
+  display: block;
+  width: 40%;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--shell-text);
+  animation: splash-sweep 1100ms ease-in-out 1500ms infinite backwards;
+}
+@keyframes splash-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes splash-sweep {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(250%);
+  }
+}
+
+@media (min-width: 720px) {
+  .splash .mark {
+    width: 128px;
+    height: 128px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* globals.css switches every animation off; the failsafe is a hide, not motion, so it stays. */
+  .splash {
+    animation: splash-gone 1ms 8s forwards !important;
+  }
+  .splash-line {
+    display: none;
+  }
+}

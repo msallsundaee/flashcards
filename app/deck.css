@@ -1,9 +1,10 @@
 /* Deck page: one deck's day, its progress, its misses, and the two extra ways to study it. */
 
 .dp {
+  --gutter: 16px;
   max-width: 1080px;
   margin: 0 auto;
-  padding: 0 16px 40px;
+  padding: 0 var(--gutter) 40px;
 }
 .dp-grid {
   display: grid;
@@ -14,7 +15,35 @@
   display: flex;
   flex-direction: column;
   gap: 16px;
-  padding: 18px 16px;
+  padding: 18px 20px;
+}
+
+/* The session size sits in the label's own soft field, tight to the Study button it changes. */
+.dp-size {
+  margin-bottom: -6px;
+  border-radius: var(--radius-s);
+  background: var(--label-2);
+}
+.dp-size .row {
+  min-height: 48px;
+  padding: 4px 4px 4px 16px;
+}
+.dp-size select,
+.dp-size input[type="number"] {
+  flex: none;
+  width: 7rem;
+  min-height: 40px;
+  padding: 6px 12px;
+  background-color: var(--label);
+}
+.dp-size select {
+  appearance: none;
+  padding-right: 32px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%231d1d1f' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 8l5 5 5-5'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 9px center;
+  background-size: 16px;
+  font-weight: 600;
 }
 
 /* ---------- Progress ---------- */
@@ -22,8 +51,8 @@
 .dp-bar {
   display: flex;
   gap: 2px;
-  height: 16px;
-  border-radius: 3px;
+  height: 12px;
+  border-radius: 6px;
   overflow: hidden;
 }
 .dp-bar i {
@@ -67,7 +96,7 @@
   flex: none;
   width: 12px;
   height: 12px;
-  border-radius: 2px;
+  border-radius: 4px;
   background: var(--rule);
 }
 .dp-legend small {
@@ -84,7 +113,6 @@
   margin-right: 4px;
   font-size: 1.375rem;
   font-weight: 800;
-  font-stretch: 66%;
   color: var(--ink);
 }
 
@@ -95,18 +123,16 @@
   align-items: baseline;
   justify-content: space-between;
   gap: 12px;
-  font-size: 0.75rem;
+  font-size: 0.6875rem;
   font-weight: 600;
-  font-stretch: 78%;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.07em;
   text-transform: uppercase;
   color: var(--ink-2);
 }
 .dp-sub b {
   font-size: 2rem;
   font-weight: 800;
-  font-stretch: 66%;
-  letter-spacing: 0;
+  letter-spacing: -0.035em;
   line-height: 1.1;
   color: var(--ink);
 }
@@ -129,7 +155,6 @@
 .dp-times {
   font-size: 1.125rem;
   font-weight: 800;
-  font-stretch: 66%;
 }
 .dp-q {
   display: -webkit-box;
@@ -143,7 +168,8 @@
 
 @media (min-width: 720px) {
   .dp {
-    padding: 0 32px 64px;
+    --gutter: 32px;
+    padding-bottom: 64px;
   }
   /* Two columns that keep reading order: Today and Progress come first, nothing leaves a gap. */
   .dp-grid {

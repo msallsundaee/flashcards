@@ -5,26 +5,28 @@ primary_target: "app/page.tsx"
 related_targets: []
 ---
 
-# Surface: the whole app (deck shelf + study screen)
+# Surface: the whole app (deck shelf, deck page, study screen, pop-ups)
 
 Scope: `app/page.tsx` and everything it renders. Mode: Operate.
 
-Audience and job: one med-tech student getting through their own reviewer cards, phone and laptop equally. Task: pick a deck, answer a card by tapping an option, rate it, repeat. Content: the CC1 deck (458 cards, images in some stems and options, shared headings, option lists up to ten long). Constraints: all in the browser, no accounts.
+Audience and job: one med-tech student getting through their own reviewer cards, phone and laptop equally. Task: pick a deck, answer a card by tapping an option, rate it, repeat. Content: the CC1 and Clear Copy decks (images in some stems and options, shared headings, option lists up to ten long). Constraints: all in the browser, no accounts.
 
-Unresolved: syncing progress across devices; a name for the app.
+Confirmed on 2026-12-22: the user wants "the feeling" of Apple rather than a copy of one Apple product; an in-app light/dark option; a component framework (Base UI plus next-themes); the coloured bar on each card stays.
+
+Unresolved: syncing progress across devices. The app is named flashcardx (lowercase); an opening screen plays its mark, then the shelf opens on an app bar (mark, name, settings), an ink greeting panel with a fan of the three kinds of card, and the decks.
 
 ## Direction contract
 
-THESIS: Every card is a reagent label: a coloured band states what it is, a number says where you are, the body is the question. It refuses the soft rounded white card on a grey page with one indigo accent.
+THESIS: Every card is still a reagent label: a band states what it is, a number says where you are, the body is the question, a ruled lot line closes it. Around the label everything is quiet and Apple-like. It refuses both the loud study app and the anonymous white-card-on-grey app.
 
-OWN-WORLD: Deep navy shell (#13213b, changed from amber brown at the user's request on 2026-12-18) holding label-white stock (#f5f6f2) with ink black (#14171a). Three state colours: blue new, orange learning, green review; red for a wrong pick and for Again. The four rating bands reuse these hues (Again red, Hard orange, Good green, Easy blue). Archivo in two widths: condensed tracked caps for label lines and bands, normal width for reading. Square-ish 6px corners, 1.5px ink rules, boxed option letters, tabular numerals.
+OWN-WORLD: Labels stay light in both themes (#ffffff light, #f5f5f7 dark) with ink #1d1d1f: ink band for names and section titles, state-coloured band on study cards (blue new, orange learning, green review; red for wrong and Again), big tight numerals, tracked caps for band and lot lines, 1.5px ink lot rule, ink primary buttons. The shell is Apple's: #f5f5f7 light, #111113 dark grey (never black, never navy again), system type (San Francisco on Apple devices), 22px card corners, capsule buttons, ringed option letters, soft low shadows, a translucent blurred top bar, grouped lists with switches and a segmented Appearance control (Base UI, next-themes).
 
-STORY: They see what is due, start, read one question, tap an option, see the reviewer's answer, say how it went, and the app brings the card back at the right time.
+STORY: They are greeted, see how much is waiting, open a deck, read one question, tap an option, see the reviewer's answer, say how it went, and the next card is already there.
 
-FIRST VIEWPORT: Study screen. Navy header with back, deck name and three counts; a row of ticks, one per card in the session; one label card filling the width with a state-coloured band carrying the state word and the card number as the largest type on screen; question, lettered option rows; a ruled lot line; four rating bands pinned at the bottom, each with the interval it leads to. Primary action: the option rows, then the rating bands.
+FIRST VIEWPORT: Shelf. A large greeting with the count of waiting cards beneath it; "Decks" with Settings and Add deck capsules; deck cards as soft stacks, each a label with an ink band (name, card count), a thin progress line, New / Learning / Due numerals in their state colours, an ink Study capsule and an outlined secondary, and a ruled lot line. Primary action: the ink Study button.
 
-SIGNATURE: The banded label and the answered card sliding off the stack with the next one already beneath it. Motion grammar: 180 to 240 ms, ease-out, state changes only.
+SIGNATURE: Pop-ups rise from the bottom edge as sheets on a phone and scale in as centred panels on wider screens, on the iOS sheet curve; the answered card slides off the stack with the next one beneath it. Motion grammar: cubic-bezier(0.32, 0.72, 0, 1); 220 to 460 ms for state changes, one staggered entrance on the shelf (520 to 600 ms), a sharper exit curve for the card that leaves.
 
-FORM: Reagent label, candidate 6 of 7 on the grounded list. seed:78240716905f5e89
+FORM: seed: none (pinned). "lets do the whole ui design more apple"; "i want the feeling"; "Keep the coloured bar"; "dont lose the whole design last time tho, i still the cards on those just have it an apple feeling"; "the dark bg on apple should stay"; "and the font style and the rounded".
 
 FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, DESIGN.md, and every shipping raster carrying its provenance

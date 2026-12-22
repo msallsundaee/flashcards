@@ -7,7 +7,12 @@ import { deleteDeck, importFile, listDecks, loadSettings, renameDeck, allowMore,
 import DeckPage from "./deck";
 import Drill from "./drill";
 import Study from "./study";
+import { Switch } from "@base-ui/react/switch";
+import { Toggle } from "@base-ui/react/toggle";
+import { ToggleGroup } from "@base-ui/react/toggle-group";
+import { useTheme } from "next-themes";
 import { Dialog } from "./card";
+import { Mark, Wordmark } from "./logo";
 import "./shelf.css";
 
 // The open deck and mode live in the URL (?deck=id&mode=study) so the browser's Back button works.
@@ -37,6 +42,17 @@ export default function App() {
   const [reading, setReading] = useState<string | null>(null);
   const [settings, setSettings] = useState<Settings | null>(null);
   const [showSettings, setShowSettings] = useState(false);
+  const { theme, setTheme, resolvedTheme } = useTheme();
+  // The browser bar takes the shell colour of the theme actually showing, not the device's.
+  useEffect(() => {
+    if (resolvedTheme) document.querySelectorAll('meta[name="theme-color"]').forEach((m) => m.setAttribute("content", resolvedTheme === "dark" ? "#111113" : "#f5f5f7"));
+  }, [resolvedTheme]);
+  // The opening screen (layout.tsx) lifts once the decks are in, but never before its animation has played.
+  useEffect(() => {
+    if (!decks && !error) return;
+    const t = setTimeout(() => document.documentElement.setAttribute("data-ready", ""), Math.max(0, 1700 - performance.now()));
+    return () => clearTimeout(t);
+  }, [decks, error]);
   const search = useSyncExternalStore(subscribe, readSearch, () => "");
   const fileInput = useRef<HTMLInputElement>(null);
 
@@ -83,7 +99,7 @@ export default function App() {
   if (open) {
     const home = `deck=${encodeURIComponent(open.id)}`;
     const mode = params.get("mode");
-    if (mode === "study") return <Study key={open.id} deck={open} onExit={() => leave(home)} />;
+    if (mode === "study") return <Study key={open.id} deck={open} limit={Math.floor(Number(params.get("n"))) || undefined} onExit={() => leave(home)} />;
     if (mode === "review") return <Drill key={search} deck={open} params={params} onExit={() => leave(home)} />;
     return (
       <DeckPage
@@ -101,16 +117,22 @@ export default function App() {
 
   return (
     <main className="shelf">
-      {settings && decks && decks.length > 0 && (
-        <Hello key={`${decks.length}:${settings.newPerDay}`} decks={decks} settings={settings} />
-      )}
+      <header className="brand">
+        <Mark className="brand-mark" />
+        <Wordmark className="brand-name" />
+        <button className="icon-btn head-end" onClick={() => setShowSettings(true)} aria-label="Settings" aria-haspopup="dialog" disabled={!settings}>
+          <svg viewBox="0 0 20 20" aria-hidden="true">
+            <path d="M3 6h7.5M15.5 6H17M3 14h1.5M9.5 14H17" />
+            <circle cx="13" cy="6" r="2.5" />
+            <circle cx="7" cy="14" r="2.5" />
+          </svg>
+        </button>
+      </header>
+      {settings && <Hello key={`${decks?.length ?? "loading"}:${settings.newPerDay}`} decks={decks} settings={settings} />}
 
       <header className="shelf-head">
         <h1>Decks</h1>
         <div className="shelf-tools">
-          <button className="btn btn-shell" onClick={() => setShowSettings(true)} aria-haspopup="dialog" disabled={!settings}>
-            Settings
-          </button>
           <button className="btn btn-shell" onClick={() => fileInput.current?.click()} disabled={!!reading}>
             <svg viewBox="0 0 20 20" aria-hidden="true">
               <path d="M10 4v12M4 10h12" />
@@ -134,39 +156,68 @@ export default function App() {
             <h2 className="band-state">Settings</h2>
           </div>
           <div className="settings-body">
-            {settings.newPerDay < NO_LIMIT && (
-              <label className="field">
-                New cards a day, per deck
-                <input
-                  type="number"
-                  inputMode="numeric"
-                  min={0}
-                  max={200}
-                  value={settings.newPerDay}
-                  onChange={(e) => change({ newPerDay: Math.max(0, Math.min(200, Math.round(Number(e.target.value)) || 0)) })}
-                />
+            <div className="list">
+              <div className="row">
+                <span className="row-text">Appearance</span>
+                {/* One choice, never none: pressing the active item again reports an empty list, which is ignored. */}
+                <ToggleGroup className="seg" aria-label="Appearance" value={theme ? [theme] : []} onValueChange={(v) => v[0] && setTheme(v[0])}>
+                  <Toggle className="seg-item" value="system">
+                    Auto
+                  </Toggle>
+                  <Toggle className="seg-item" value="light">
+                    Light
+                  </Toggle>
+                  <Toggle className="seg-item" value="dark">
+                    Dark
+                  </Toggle>
+                </ToggleGroup>
+              </div>
+            </div>
+            <div className="list">
+              <label className="row">
+                <span className="row-text">
+                  No daily limit
+                  <small>Every new card is ready to study</small>
+                </span>
+                <Switch.Root className="switch" checked={settings.newPerDay >= NO_LIMIT} onCheckedChange={(on) => change({ newPerDay: on ? NO_LIMIT : 20 })}>
+                  <Switch.Thumb className="switch-thumb" />
+                </Switch.Root>
               </label>
-            )}
-            <label className="check">
-              <input type="checkbox" checked={settings.newPerDay >= NO_LIMIT} onChange={(e) => change({ newPerDay: e.target.checked ? NO_LIMIT : 20 })} />
-              <span>No daily limit: every new card is ready to study</span>
-            </label>
-            <label className="check">
-              <input type="checkbox" checked={settings.shuffleNew} onChange={(e) => change({ shuffleNew: e.target.checked })} />
-              <span>Shuffle new cards instead of following the reviewer&apos;s order</span>
-            </label>
-            <label className="check">
-              <input type="checkbox" checked={settings.shuffleOptions} onChange={(e) => change({ shuffleOptions: e.target.checked })} />
-              <span>
-                Shuffle the answer options. Options that point at each other, like &ldquo;All of the above&rdquo;, keep their order.
-              </span>
-            </label>
+              {settings.newPerDay < NO_LIMIT && (
+                <label className="row">
+                  <span className="row-text">New cards a day, per deck</span>
+                  <input
+                    type="number"
+                    inputMode="numeric"
+                    min={0}
+                    max={200}
+                    value={settings.newPerDay}
+                    onChange={(e) => change({ newPerDay: Math.max(0, Math.min(200, Math.round(Number(e.target.value)) || 0)) })}
+                  />
+                </label>
+              )}
+              <label className="row">
+                <span className="row-text">
+                  Shuffle new cards
+                  <small>Instead of following the reviewer&apos;s order</small>
+                </span>
+                <Switch.Root className="switch" checked={settings.shuffleNew} onCheckedChange={(on) => change({ shuffleNew: on })}>
+                  <Switch.Thumb className="switch-thumb" />
+                </Switch.Root>
+              </label>
+              <label className="row">
+                <span className="row-text">
+                  Shuffle answer options
+                  <small>Options that point at each other, like &ldquo;All of the above&rdquo;, keep their order</small>
+                </span>
+                <Switch.Root className="switch" checked={settings.shuffleOptions} onCheckedChange={(on) => change({ shuffleOptions: on })}>
+                  <Switch.Thumb className="switch-thumb" />
+                </Switch.Root>
+              </label>
+            </div>
             <button className="btn btn-ink" onClick={() => setShowSettings(false)}>
               Done
             </button>
-          </div>
-          <div className="lot">
-            <span>Saved as you change them</span>
           </div>
           </section>
         </Dialog>
@@ -218,7 +269,8 @@ function DeckLabel({ deck, index, settings, onOpen, onDelete }: { deck: Deck; in
   return (
     // The label sits on a stack: one sheet beneath it, two for a big deck. --i staggers the entrance.
     <li className="deck-stack" data-thick={deck.cards.length > 200 || undefined} style={{ "--i": index } as React.CSSProperties}>
-     <article className="label deck">
+     {/* The whole label opens the deck; its own buttons keep their jobs, and "See progress" is the keyboard way in. */}
+     <article className="label deck" onClick={(e) => !(e.target as HTMLElement).closest("button") && onOpen("")}>
       <div className="band band-ink">
         <h2 className="band-name">{deck.name}</h2>
         <span className="band-no">
@@ -263,7 +315,7 @@ function DeckLabel({ deck, index, settings, onOpen, onDelete }: { deck: Deck; in
             <p className="deck-status">Nothing due today. Come back tomorrow.</p>
           )}
           <button className="btn btn-line" onClick={() => onOpen("")}>
-            Progress and missed cards
+            See progress
           </button>
         </div>
       </div>
@@ -302,33 +354,86 @@ function DeckLabel({ deck, index, settings, onOpen, onDelete }: { deck: Deck; in
   );
 }
 
-/** The top of the shelf: a greeting and how much is waiting. */
-function Hello({ decks, settings }: { decks: Deck[]; settings: Settings }) {
+/** The three kinds of card, fanned: due, learning, and a new one on top carrying the mark's flash. */
+function Fan() {
+  const card = (state: string, r: number, front?: boolean) => (
+    <g className="fan-card" style={{ "--r": `${r}deg`, "--y": front ? "-12px" : "0px" } as React.CSSProperties}>
+      <rect className="fan-body" x="67" y="30" width="86" height="132" rx="13" />
+      <path className="fan-band" data-state={state} d="M67 56V43a13 13 0 0 1 13-13h60a13 13 0 0 1 13 13v13z" />
+      <path className="fan-rule" d="M79 146h62" />
+      {front && <path className="fan-bolt" transform="translate(110 100) scale(2.6) translate(-19 -31)" d="M21.05 22.6 13.67 32.03h4.92l-1.64 7.37 7.38-9.43h-4.92z" />}
+    </g>
+  );
+  return (
+    <svg className="fan" viewBox="0 14 220 136" aria-hidden="true">
+      {card("review", -17)}
+      {card("learning", 17)}
+      {card("new", 0, true)}
+    </svg>
+  );
+}
+
+/** One of these, picked at random, sits on the greeting each time the shelf opens: lines about learning,
+    repetition and keeping at it. Only ones with a documented source, and short enough for a phone. */
+const QUOTES = [
+  ["Repetition is the mother of learning.", "Latin proverb"],
+  ["The roots of education are bitter, but the fruit is sweet.", "Aristotle"],
+  ["Well begun is half done.", "Aristotle"],
+  ["Chance favours the prepared mind.", "Louis Pasteur"],
+  ["Life is short, the art long.", "Hippocrates"],
+  ["While we teach, we learn.", "Seneca"],
+  ["Learning never exhausts the mind.", "Leonardo da Vinci"],
+  ["The mind is not a vessel to be filled, but a fire to be kindled.", "Plutarch"],
+  ["It is impossible for a man to learn what he thinks he already knows.", "Epictetus"],
+  ["I have no special talent. I am only passionately curious.", "Albert Einstein"],
+  ["I was taught that the way of progress was neither swift nor easy.", "Marie Curie"],
+  ["I never gave or took any excuse.", "Florence Nightingale"],
+  ["Success is the sum of small efforts, repeated day in and day out.", "Robert Collier"],
+  ["Little strokes fell great oaks.", "Benjamin Franklin"],
+  ["Great works are performed not by strength but by perseverance.", "Samuel Johnson"],
+  ["The journey of a thousand miles begins with a single step.", "Lao Tzu"],
+  ["Fall seven times, stand up eight.", "Japanese proverb"],
+  ["Nothing will work unless you do.", "Maya Angelou"],
+  ["Try again. Fail again. Fail better.", "Samuel Beckett"],
+];
+
+/** The top of the shelf: a greeting, how much is waiting, and a line to study by. */
+function Hello({ decks, settings }: { decks: Deck[] | null; settings: Settings }) {
   // Read once on mount: the shelf remounts whenever a study session ends.
   const [now] = useState(() => {
     const hour = new Date().getHours();
     return {
       greeting: hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening",
-      total: decks.reduce((n, deck) => n + today(deck, settings).total, 0),
+      total: (decks ?? []).reduce((n, deck) => n + today(deck, settings).total, 0),
+      quote: QUOTES[Math.floor(Math.random() * QUOTES.length)],
     };
   });
   const { total } = now;
 
   return (
     <section className="hello" aria-label="Today">
-      <div>
         <p className="hello-title">{now.greeting}</p>
         <p className="hello-line">
           {total > 0 ? (
             <>
               <b>{total}</b> {total === 1 ? "card" : "cards"}
-              {decks.length > 1 ? ` in ${decks.length} decks` : ""}. Study well.
+              {decks && decks.length > 1 ? ` in ${decks.length} decks` : ""}. Study well.
             </>
+          ) : !decks ? (
+            "Just a moment."
+          ) : decks.length === 0 ? (
+            "Add a deck to start."
           ) : (
             "All done for today."
           )}
         </p>
-      </div>
+        <p className="hello-quote">
+          &ldquo;{now.quote[0]}&rdquo; <span>{now.quote[1]}</span>
+        </p>
+        {/* Clips the hand at the panel's foot but lets it rise past the top edge. */}
+        <div className="fan-wrap">
+          <Fan />
+        </div>
     </section>
   );
 }

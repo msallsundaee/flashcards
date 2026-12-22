@@ -1,27 +1,137 @@
 /* The shelf's first screen: a greeting, then the decks as stacks of labels. */
 
+/* The app's own bar: mark, name and settings, floating over the page like the study bar. */
+.brand {
+  position: sticky;
+  top: 0;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 0 calc(var(--gutter) * -1) 12px;
+  padding: max(10px, env(safe-area-inset-top)) var(--gutter) 10px;
+  background: var(--bar);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  backdrop-filter: saturate(180%) blur(20px);
+}
+.brand-mark {
+  flex: none;
+  width: 34px;
+  height: 34px;
+}
+.brand-name {
+  font-size: 1.375rem;
+  font-weight: 700;
+  letter-spacing: -0.035em;
+}
+.brand-name b {
+  color: var(--new-lit);
+}
+
+/* The greeting: the label's ink band grown into a panel. Status up top, a line to study by under a rule
+   (the label's lot line), and the three kinds of card fanned at the right. */
 .hello {
-  display: grid;
-  gap: 26px;
-  margin-bottom: 36px;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 32px;
+  padding: 18px 20px 18px;
+  border-radius: 24px;
+  background: var(--ink);
+  color: var(--label);
+  box-shadow: var(--shadow);
 }
 .hello-title {
-  font-size: 2.5rem;
-  font-weight: 800;
-  font-stretch: 68%;
-  letter-spacing: 0.01em;
-  line-height: 1;
+  position: relative;
+  z-index: 1;
+  font-size: 1.75rem;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.05;
 }
 .hello-line {
-  margin-top: 10px;
-  font-size: 1.1875rem;
+  position: relative;
+  z-index: 1;
+  font-size: 1rem;
   line-height: 1.35;
-  color: var(--shell-text-2);
+  color: color-mix(in srgb, var(--label) 74%, var(--ink));
   text-wrap: pretty;
 }
 .hello-line b {
-  font-weight: 800;
-  color: var(--shell-text);
+  font-weight: 700;
+  color: var(--label);
+}
+.hello-quote {
+  position: relative;
+  z-index: 1;
+  /* Leaves the corner to the fan. */
+  max-width: 62%;
+  margin-top: 8px;
+  padding-top: 10px;
+  border-top: 1px solid color-mix(in srgb, var(--label) 18%, var(--ink));
+  font-size: 0.875rem;
+  line-height: 1.35;
+  color: color-mix(in srgb, var(--label) 62%, var(--ink));
+  text-wrap: pretty;
+}
+.hello-quote span {
+  font-weight: 600;
+  white-space: nowrap;
+  color: color-mix(in srgb, var(--label) 82%, var(--ink));
+}
+.fan-wrap {
+  position: absolute;
+  inset: -80px 0 0;
+  overflow: hidden;
+  border-radius: 0 0 24px 24px;
+  pointer-events: none;
+}
+.fan {
+  position: absolute;
+  right: -16px;
+  bottom: -14px;
+  width: 150px;
+  overflow: visible;
+}
+.fan-card {
+  /* Every card swings from one point below the panel, like a hand of cards. */
+  transform-origin: 110px 230px;
+  transform: translateY(var(--y, 0px)) rotate(var(--r, 0deg));
+  filter: drop-shadow(0 8px 12px rgb(0 0 0 / 0.45));
+  animation: fan 900ms var(--ease) 120ms backwards;
+}
+@keyframes fan {
+  from {
+    transform: translateY(28px) rotate(0deg);
+  }
+}
+.fan-body {
+  fill: var(--label);
+}
+.fan-band[data-state="new"] {
+  fill: var(--new);
+}
+.fan-band[data-state="learning"] {
+  fill: var(--learning);
+}
+.fan-band[data-state="review"] {
+  fill: var(--review);
+}
+.fan-rule {
+  stroke: var(--ink);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+}
+.fan-bolt {
+  fill: var(--ink);
+  stroke: var(--ink);
+  stroke-width: 1.3;
+  stroke-linejoin: round;
+}
+/* Nothing on the shelf starts moving until the opening screen lifts. */
+html:not([data-ready]) .shelf * {
+  animation-play-state: paused;
 }
 /* "Decks" now sits under the greeting, so it steps down a size. */
 .shelf .shelf-head h1 {
@@ -33,15 +143,15 @@
 
 .shelf .shelf-list {
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
-  row-gap: 32px;
+  row-gap: 36px;
   margin-bottom: 16px;
 }
 .deck-stack {
   position: relative;
   display: flex;
   isolation: isolate;
-  animation: rise 220ms var(--ease) backwards;
-  animation-delay: calc(var(--i, 0) * 70ms);
+  animation: rise 520ms var(--ease) backwards;
+  animation-delay: calc(var(--i, 0) * 80ms);
 }
 .deck-stack > .deck {
   flex: 1;
@@ -52,14 +162,28 @@
   content: "";
   position: absolute;
   z-index: -1;
-  inset: 12px 8px -8px;
+  inset: 12px 10px -8px;
   border-radius: var(--radius);
-  background: #cfcdc2;
+  background: var(--under);
 }
 .deck-stack[data-thick]::after {
   z-index: -2;
-  inset: 24px 16px -15px;
-  background: color-mix(in srgb, #cfcdc2 76%, var(--shell));
+  inset: 24px 20px -15px;
+  background: color-mix(in srgb, var(--under) 70%, var(--shell));
+}
+
+.shelf .shelf-note {
+  margin-top: 48px;
+}
+
+.deck .band {
+  min-height: 58px;
+}
+.deck .tally dd {
+  font-size: 1.75rem;
+}
+.deck .lot {
+  padding: 11px 0 14px;
 }
 
 /* The fill line under the band: learning, reviewing, known well, and the unstarted rest. */
@@ -69,8 +193,8 @@
   border-radius: 0;
 }
 .deck-fill i:not([data-part="fresh"]) {
-  animation: fill 240ms var(--ease) backwards;
-  animation-delay: calc(200ms + var(--i, 0) * 70ms);
+  animation: fill 600ms var(--ease) backwards;
+  animation-delay: calc(240ms + var(--i, 0) * 80ms);
 }
 @keyframes fill {
   from {
@@ -83,11 +207,18 @@
   .deck-stack > .deck,
   .deck-stack::before,
   .deck-stack::after {
-    transition: transform 200ms var(--ease);
+    transition: transform 360ms var(--ease);
+  }
+  .fan-card {
+    transition: transform 420ms var(--ease);
+  }
+  /* The hand opens a little wider. */
+  .hello:hover .fan-card {
+    transform: translateY(var(--y, 0px)) rotate(calc(var(--r, 0deg) * 1.3));
   }
   /* The top label lifts off its stack. */
   .deck-stack:hover > .deck {
-    transform: translateY(-3px);
+    transform: translateY(-4px);
   }
   .deck-stack:hover::before {
     transform: translateY(1px);
@@ -98,19 +229,46 @@
 }
 
 @media (min-width: 720px) {
+  .brand {
+    margin-bottom: 20px;
+  }
   .hello {
-    margin-bottom: 44px;
+    gap: 10px;
+    margin-bottom: 52px;
+    padding: 32px 48px;
+    border-radius: 32px;
+  }
+  .hello-title,
+  .hello-line,
+  .hello-quote {
+    /* The right 46% of the panel belongs to the fan. */
+    max-width: calc(54% - 36px);
   }
   .hello-title {
-    font-size: 3.25rem;
+    font-size: clamp(2.25rem, 4.2vw, 3.25rem);
   }
   .hello-line {
     font-size: 1.3125rem;
   }
+  .hello-quote {
+    margin-top: 14px;
+    padding-top: 14px;
+    font-size: 1.0625rem;
+  }
+  .fan-wrap {
+    border-radius: 0 0 32px 32px;
+  }
+  .fan {
+    right: 24px;
+    bottom: 0;
+    width: min(46%, 470px);
+    /* The foot of the hand stays below the panel's edge. */
+    translate: 0 10%;
+  }
 }
-
 @media (min-width: 1000px) {
-  .hello-title {
-    font-size: 4rem;
+  .brand {
+    /* Room for the front card, which rises past the panel's top edge. */
+    margin-bottom: 52px;
   }
 }

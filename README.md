@@ -1,4 +1,4 @@
-# Flashcards
+# flashcardx
 
 A small Anki-style study app for reviewer decks. Everything runs in the browser: no account, no server.
 

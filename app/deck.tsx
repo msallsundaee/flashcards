@@ -20,6 +20,9 @@ type Row = { id: string; n: number; text: string; times?: number };
 export default function DeckPage({ deck, onBack, onOpen, onRename }: { deck: Deck; onBack: () => void; onOpen: (query: string) => void; onRename: (name: string) => void }) {
   const [renaming, setRenaming] = useState(false);
   const [name, setName] = useState(deck.name);
+  // How many cards to study this session: all that are waiting, a preset, or a typed number.
+  const [choice, setChoice] = useState("all");
+  const [size, setSize] = useState("");
   const last = deck.cards.length;
   // Read once on mount: the page remounts whenever the user comes back to it.
   const [saved] = useState(() => {
@@ -40,6 +43,8 @@ export default function DeckPage({ deck, onBack, onOpen, onRename }: { deck: Dec
   });
   const { counts, total, more, parts, missedNow, worst, flagged } = saved;
   const pct = (n: number) => Math.round((n / last) * 100);
+  const session = Math.min(total, Math.max(0, Math.floor(Number(choice === "custom" ? size : choice)) || 0)) || total;
+  const start = () => onOpen(session < total ? `mode=study&n=${session}` : "mode=study");
 
   return (
     <main className="dp">
@@ -88,9 +93,35 @@ export default function DeckPage({ deck, onBack, onOpen, onRename }: { deck: Dec
               </div>
             </dl>
             {total > 0 ? (
-              <button className="btn btn-ink" onClick={() => onOpen("mode=study")}>
-                Study {total} {total === 1 ? "card" : "cards"}
-              </button>
+              <>
+                {total > 1 && (
+                  <div className="dp-size">
+                    <label className="row">
+                      <span className="row-text">Cards this session</span>
+                      <select value={choice} onChange={(e) => setChoice(e.target.value)}>
+                        <option value="all">All</option>
+                        {[10, 20, 30, 50, 100]
+                          .filter((n) => n < total)
+                          .map((n) => (
+                            <option key={n} value={n}>
+                              {n}
+                            </option>
+                          ))}
+                        <option value="custom">Custom</option>
+                      </select>
+                    </label>
+                    {choice === "custom" && (
+                      <label className="row">
+                        <span className="row-text">How many</span>
+                        <input type="number" inputMode="numeric" min={1} max={total} placeholder={String(total)} autoFocus value={size} onChange={(e) => setSize(e.target.value)} onKeyDown={(e) => e.key === "Enter" && start()} />
+                      </label>
+                    )}
+                  </div>
+                )}
+                <button className="btn btn-ink" onClick={start}>
+                  Study {session} {session === 1 ? "card" : "cards"}
+                </button>
+              </>
             ) : more > 0 ? (
               <button
                 className="btn btn-ink"

@@ -1,0 +1,574 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-22T08:02:55Z",
+  "title": "Design System: Flashcardx",
+  "extensions": {
+    "colorMeta": {
+      "ink": {
+        "role": "primary",
+        "displayName": "Label Ink",
+        "canonical": "#1d1d1f",
+        "tonalRamp": [
+          "#1d1d1f",
+          "#3a3a3c",
+          "#55555a",
+          "#6e6e73",
+          "#a1a1a6",
+          "#c7c7cc",
+          "#e3e3e8",
+          "#f5f5f7"
+        ]
+      },
+      "ink-2": {
+        "role": "neutral",
+        "displayName": "Ink 2",
+        "canonical": "#55555a"
+      },
+      "ink-hover": {
+        "role": "primary",
+        "displayName": "Ink Hover",
+        "canonical": "#3a3a3c"
+      },
+      "new": {
+        "role": "secondary",
+        "displayName": "New Blue",
+        "canonical": "#1d4ed8",
+        "tonalRamp": [
+          "#0b1f5c",
+          "#14389e",
+          "#1d4ed8",
+          "#3b6ff0",
+          "#6ea8ff",
+          "#a3c6ff",
+          "#d3e3ff",
+          "#eef4ff"
+        ]
+      },
+      "learning": {
+        "role": "secondary",
+        "displayName": "Learning Orange",
+        "canonical": "#c2410c",
+        "tonalRamp": [
+          "#4a1803",
+          "#8a2d07",
+          "#c2410c",
+          "#e5601f",
+          "#ffa05c",
+          "#ffc79e",
+          "#ffe2cd",
+          "#fff4ec"
+        ]
+      },
+      "review": {
+        "role": "secondary",
+        "displayName": "Review Green",
+        "canonical": "#15803d",
+        "tonalRamp": [
+          "#07321a",
+          "#0e5a2b",
+          "#15803d",
+          "#22a352",
+          "#4cd47a",
+          "#93e5ae",
+          "#c9f1d5",
+          "#e2f3e7"
+        ]
+      },
+      "wrong": {
+        "role": "secondary",
+        "displayName": "Wrong Red",
+        "canonical": "#b91c1c",
+        "tonalRamp": [
+          "#450a0a",
+          "#6f1616",
+          "#991b1b",
+          "#b91c1c",
+          "#dc4a4a",
+          "#f09a9a",
+          "#f7cfca",
+          "#fbe7e4"
+        ]
+      },
+      "wrong-hover": {
+        "role": "secondary",
+        "displayName": "Wrong Red Hover",
+        "canonical": "#991b1b"
+      },
+      "right-tint": {
+        "role": "secondary",
+        "displayName": "Right Tint",
+        "canonical": "#e2f3e7"
+      },
+      "wrong-tint": {
+        "role": "secondary",
+        "displayName": "Wrong Tint",
+        "canonical": "#fbe7e4"
+      },
+      "switch-on": {
+        "role": "tertiary",
+        "displayName": "Switch Green",
+        "canonical": "#34c759"
+      },
+      "switch-off": {
+        "role": "tertiary",
+        "displayName": "Switch Grey",
+        "canonical": "#c9ccd1"
+      },
+      "focus": {
+        "role": "tertiary",
+        "displayName": "Focus Blue",
+        "canonical": "#3b82f6"
+      },
+      "focus-dark": {
+        "role": "tertiary",
+        "displayName": "Focus Blue (dark shell)",
+        "canonical": "#6ea8ff"
+      },
+      "new-lit-dark": {
+        "role": "tertiary",
+        "displayName": "New, lit on dark shell",
+        "canonical": "#6ea8ff"
+      },
+      "learning-lit-dark": {
+        "role": "tertiary",
+        "displayName": "Learning, lit on dark shell",
+        "canonical": "#ffa05c"
+      },
+      "review-lit-dark": {
+        "role": "tertiary",
+        "displayName": "Review, lit on dark shell",
+        "canonical": "#4cd47a"
+      },
+      "shell": {
+        "role": "neutral",
+        "displayName": "Shell",
+        "canonical": "#f5f5f7",
+        "tonalRamp": [
+          "#111113",
+          "#2c2c2e",
+          "#48484d",
+          "#6e6e73",
+          "#a1a1a6",
+          "#c7c7cc",
+          "#e3e3e8",
+          "#f5f5f7"
+        ]
+      },
+      "shell-line": {
+        "role": "neutral",
+        "displayName": "Shell Line",
+        "canonical": "#c7c7cc"
+      },
+      "shell-text": {
+        "role": "neutral",
+        "displayName": "Shell Text",
+        "canonical": "#1d1d1f"
+      },
+      "shell-text-2": {
+        "role": "neutral",
+        "displayName": "Shell Text 2",
+        "canonical": "#6e6e73"
+      },
+      "shell-fill": {
+        "role": "neutral",
+        "displayName": "Shell Fill",
+        "canonical": "rgb(118 118 128 / 0.12)"
+      },
+      "bar": {
+        "role": "neutral",
+        "displayName": "Bar",
+        "canonical": "rgb(245 245 247 / 0.78)"
+      },
+      "label": {
+        "role": "neutral",
+        "displayName": "Label",
+        "canonical": "#ffffff"
+      },
+      "label-2": {
+        "role": "neutral",
+        "displayName": "Label 2",
+        "canonical": "#f2f2f7"
+      },
+      "paper": {
+        "role": "neutral",
+        "displayName": "Paper",
+        "canonical": "#ffffff"
+      },
+      "rule": {
+        "role": "neutral",
+        "displayName": "Rule",
+        "canonical": "#d1d1d6"
+      },
+      "under": {
+        "role": "neutral",
+        "displayName": "Under",
+        "canonical": "#e3e3e8"
+      },
+      "shell-dark": {
+        "role": "neutral",
+        "displayName": "Shell (dark)",
+        "canonical": "#111113"
+      },
+      "shell-line-dark": {
+        "role": "neutral",
+        "displayName": "Shell Line (dark)",
+        "canonical": "#48484d"
+      },
+      "shell-text-dark": {
+        "role": "neutral",
+        "displayName": "Shell Text (dark)",
+        "canonical": "#f5f5f7"
+      },
+      "shell-text-2-dark": {
+        "role": "neutral",
+        "displayName": "Shell Text 2 (dark)",
+        "canonical": "#a1a1a6"
+      },
+      "shell-fill-dark": {
+        "role": "neutral",
+        "displayName": "Shell Fill (dark)",
+        "canonical": "rgb(118 118 128 / 0.26)"
+      },
+      "bar-dark": {
+        "role": "neutral",
+        "displayName": "Bar (dark)",
+        "canonical": "rgb(17 17 19 / 0.76)"
+      },
+      "label-dark": {
+        "role": "neutral",
+        "displayName": "Label (dark theme)",
+        "canonical": "#f5f5f7"
+      },
+      "label-2-dark": {
+        "role": "neutral",
+        "displayName": "Label 2 (dark theme)",
+        "canonical": "#e8e8ed"
+      },
+      "rule-dark": {
+        "role": "neutral",
+        "displayName": "Rule (dark theme)",
+        "canonical": "#c7c7cc"
+      },
+      "under-dark": {
+        "role": "neutral",
+        "displayName": "Under (dark theme)",
+        "canonical": "#b9b9bf"
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "The greeting on the shelf. 3.5rem from 720px."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "The Decks heading on the shelf."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Names in an ink band; the bar title and the wordmark at 1.1875rem."
+      },
+      "prompt": {
+        "displayName": "Prompt",
+        "purpose": "The question on a card. 1.375rem from 720px."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Options, answers, rows, buttons (600). Tabular figures throughout."
+      },
+      "numeral": {
+        "displayName": "Numeral",
+        "purpose": "Tallies and counts at weight 800; also the band number and drill score at larger sizes."
+      },
+      "band-state": {
+        "displayName": "Band State",
+        "purpose": "Uppercase state word in a band; rating names."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Uppercase lot line and numeral captions."
+      }
+    },
+    "shadows": [
+      {
+        "name": "shadow",
+        "value": "0 1px 2px rgb(0 0 0 / 0.05), 0 18px 36px -18px rgb(0 0 0 / 0.2)",
+        "purpose": "Every label. Dark theme adds a 1px light keyline: 0 0 0 1px rgb(255 255 255 / 0.1), 0 1px 2px rgb(0 0 0 / 0.4), 0 20px 34px -18px rgb(0 0 0 / 0.8)."
+      },
+      {
+        "name": "shadow-control",
+        "value": "0 1px 2px rgb(0 0 0 / 0.07), 0 3px 10px -3px rgb(0 0 0 / 0.12)",
+        "purpose": "Ratings, the label button on the shell, the selected segment. Dark theme: 0 1px 2px rgb(0 0 0 / 0.35)."
+      },
+      {
+        "name": "sheet",
+        "value": "0 -10px 44px rgb(0 0 0 / 0.3)",
+        "purpose": "Bottom sheet on a phone. Dark theme adds the same keyline: 0 0 0 1px rgb(255 255 255 / 0.1), 0 -10px 44px rgb(0 0 0 / 0.3)."
+      },
+      {
+        "name": "panel",
+        "value": "0 30px 80px -20px rgb(0 0 0 / 0.55)",
+        "purpose": "Centred panel from 600px."
+      },
+      {
+        "name": "switch-thumb",
+        "value": "0 0 0 0.5px rgb(0 0 0 / 0.05), 0 3px 7px rgb(0 0 0 / 0.18)",
+        "purpose": "The switch thumb."
+      },
+      {
+        "name": "brand-mark-dark",
+        "value": "0 0 0 1px rgb(255 255 255 / 0.14)",
+        "purpose": "Keyline on the brand mark in the dark theme; in light it takes shadow-control."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease",
+        "value": "cubic-bezier(0.32, 0.72, 0, 1)",
+        "purpose": "The iOS sheet curve; every transition and entrance except the leaving card."
+      },
+      {
+        "name": "ease-leave",
+        "value": "cubic-bezier(0.5, 0, 0.9, 0.4)",
+        "purpose": "The answered card sliding off the stack."
+      },
+      {
+        "name": "control",
+        "value": "220ms",
+        "purpose": "Hover, press and selection on buttons, options, segments."
+      },
+      {
+        "name": "switch",
+        "value": "260ms",
+        "purpose": "Switch track and thumb."
+      },
+      {
+        "name": "card-leave",
+        "value": "260ms",
+        "purpose": "translateX(-118%) rotate(-5deg)."
+      },
+      {
+        "name": "card-rise",
+        "value": "420ms",
+        "purpose": "Next card from translateY(10px) scale(0.97)."
+      },
+      {
+        "name": "sheet-in",
+        "value": "460ms",
+        "purpose": "Bottom sheet transform; opacity 300ms; backdrop 420ms."
+      },
+      {
+        "name": "deck-rise",
+        "value": "520ms",
+        "purpose": "Shelf entrance: each deck from translateY(10px) scale(0.97), staggered 80ms per deck."
+      },
+      {
+        "name": "deck-fill",
+        "value": "600ms",
+        "purpose": "A deck's progress line growing from nothing, 240ms after its deck starts."
+      },
+      {
+        "name": "deck-lift",
+        "value": "360ms",
+        "purpose": "With a mouse, the top deck label lifting 4px off its stack on hover."
+      },
+      {
+        "name": "breathe",
+        "value": "1.4s ease-in-out infinite alternate",
+        "purpose": "Status line of a loading deck, opacity 1 to 0.85."
+      },
+      {
+        "name": "bar-blur",
+        "value": "saturate(180%) blur(20px)",
+        "purpose": "Backdrop filter of the sticky bar at the top of a screen (brand bar on the shelf, title bar elsewhere)."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "animation: none; transition: none",
+        "purpose": "Applied to everything under prefers-reduced-motion."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "panel",
+        "value": "600px"
+      },
+      {
+        "name": "roomy",
+        "value": "720px"
+      },
+      {
+        "name": "split",
+        "value": "1000px"
+      },
+      {
+        "name": "short",
+        "value": "max-height: 520px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Study Label",
+      "kind": "card",
+      "refersTo": "label-card",
+      "description": "The card: state band with number, question body, ruled lot line.",
+      "html": "<article class=\"ds-label\"><header class=\"ds-band\"><span class=\"ds-band-state\">Review</span><span class=\"ds-band-no\">12<small> / 40</small></span></header><div class=\"ds-card-body\"><p class=\"ds-prompt\">Which electrolyte is the major intracellular cation?</p></div><footer class=\"ds-lot\"><span>CC1</span><button class=\"ds-link\">Edit</button></footer></article>",
+      "css": ".ds-label { background: var(--label, #fff); color: var(--ink, #1d1d1f); border-radius: 22px; overflow: hidden; box-shadow: var(--shadow, 0 1px 2px rgb(0 0 0 / 0.05), 0 18px 36px -18px rgb(0 0 0 / 0.2)); font-family: -apple-system, BlinkMacSystemFont, system-ui, 'Segoe UI', Roboto, sans-serif; letter-spacing: -0.01em; max-width: 420px; } .ds-band { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 54px; padding: 8px 20px; color: #fff; background: var(--review, #15803d); } .ds-band-state { font-size: 0.8125rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; } .ds-band-no { font-size: 1.75rem; font-weight: 800; letter-spacing: -0.03em; line-height: 1; font-variant-numeric: tabular-nums; } .ds-band-no small { font-size: 0.8125rem; font-weight: 500; letter-spacing: 0; opacity: 0.85; } .ds-card-body { padding: 20px 20px 22px; } .ds-prompt { margin: 0; font-size: 1.1875rem; font-weight: 600; letter-spacing: -0.015em; line-height: 1.36; } .ds-lot { display: flex; align-items: center; justify-content: space-between; margin: 0 20px; padding: 10px 0 13px; border-top: 1.5px solid var(--ink, #1d1d1f); font-size: 0.6875rem; font-weight: 600; letter-spacing: 0.07em; text-transform: uppercase; } .ds-link { font: inherit; letter-spacing: inherit; text-transform: inherit; color: inherit; background: none; border: 0; cursor: pointer; text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 3px; } .ds-link:hover { text-decoration-thickness: 2.5px; } .ds-link:focus-visible { outline: 3px solid var(--focus, #3b82f6); outline-offset: 2px; }"
+    },
+    {
+      "name": "Ink Button",
+      "kind": "button",
+      "refersTo": "button-ink",
+      "description": "The one primary action on a label.",
+      "html": "<button class=\"ds-btn-ink\">Study</button>",
+      "css": ".ds-btn-ink { display: inline-flex; align-items: center; justify-content: center; min-height: 52px; padding: 0 18px; border: 0; border-radius: 999px; background: var(--ink, #1d1d1f); color: var(--label, #fff); font: 600 1.0625rem -apple-system, BlinkMacSystemFont, system-ui, sans-serif; letter-spacing: -0.01em; cursor: pointer; transition: background-color 220ms cubic-bezier(0.32, 0.72, 0, 1), transform 220ms cubic-bezier(0.32, 0.72, 0, 1); } .ds-btn-ink:hover { background: #3a3a3c; } .ds-btn-ink:active { transform: scale(0.97); } .ds-btn-ink:focus-visible { outline: 3px solid var(--focus, #3b82f6); outline-offset: 2px; }"
+    },
+    {
+      "name": "Outlined Button",
+      "kind": "button",
+      "refersTo": "button-line",
+      "description": "Secondary action on a label.",
+      "html": "<button class=\"ds-btn-line\">Open deck</button>",
+      "css": ".ds-btn-line { display: inline-flex; align-items: center; justify-content: center; min-height: 52px; padding: 0 18px; border: 0; border-radius: 999px; background: none; color: var(--ink, #1d1d1f); box-shadow: inset 0 0 0 1.5px var(--ink, #1d1d1f); font: 600 1.0625rem -apple-system, BlinkMacSystemFont, system-ui, sans-serif; letter-spacing: -0.01em; cursor: pointer; transition: background-color 220ms cubic-bezier(0.32, 0.72, 0, 1), transform 220ms cubic-bezier(0.32, 0.72, 0, 1); } .ds-btn-line:hover { background: var(--label-2, #f2f2f7); } .ds-btn-line:active { transform: scale(0.97); } .ds-btn-line:focus-visible { outline: 3px solid var(--focus, #3b82f6); outline-offset: 2px; }"
+    },
+    {
+      "name": "Shell Capsule",
+      "kind": "button",
+      "refersTo": "button-shell",
+      "description": "Controls that sit directly on the shell, with or without a line icon.",
+      "html": "<button class=\"ds-btn-shell\"><svg viewBox=\"0 0 20 20\" aria-hidden=\"true\"><path d=\"M10 4v12M4 10h12\"/></svg>Add deck</button>",
+      "css": ".ds-btn-shell { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 14px; border: 0; border-radius: 999px; background: var(--shell-fill, rgb(118 118 128 / 0.12)); color: var(--shell-text, #1d1d1f); font: 600 1.0625rem -apple-system, BlinkMacSystemFont, system-ui, sans-serif; letter-spacing: -0.01em; cursor: pointer; transition: background-color 220ms cubic-bezier(0.32, 0.72, 0, 1), transform 220ms cubic-bezier(0.32, 0.72, 0, 1); } .ds-btn-shell svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; } .ds-btn-shell:hover { background: color-mix(in srgb, var(--shell-text, #1d1d1f) 16%, transparent); } .ds-btn-shell:active { transform: scale(0.97); } .ds-btn-shell:focus-visible { outline: 3px solid var(--focus, #3b82f6); outline-offset: 2px; }"
+    },
+    {
+      "name": "Option",
+      "kind": "custom",
+      "refersTo": "option",
+      "description": "A multiple-choice answer row with a ringed letter; shown unanswered, right and wrong.",
+      "html": "<ol class=\"ds-options\"><li><button class=\"ds-option\"><b>a</b>Sodium</button></li><li><button class=\"ds-option\" data-result=\"right\"><b>b</b>Potassium</button></li><li><button class=\"ds-option\" data-result=\"wrong\"><b>c</b>Chloride</button></li></ol>",
+      "css": ".ds-options { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; max-width: 420px; } .ds-option { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 52px; padding: 10px 14px; border: 1.5px solid var(--rule, #d1d1d6); border-radius: 14px; background: var(--paper, #fff); color: var(--ink, #1d1d1f); font: 400 1.0625rem/1.3 -apple-system, BlinkMacSystemFont, system-ui, sans-serif; letter-spacing: -0.01em; text-align: left; cursor: pointer; transition: border-color 220ms cubic-bezier(0.32, 0.72, 0, 1), background-color 220ms cubic-bezier(0.32, 0.72, 0, 1), transform 220ms cubic-bezier(0.32, 0.72, 0, 1); } .ds-option b { flex: none; display: grid; place-items: center; width: 28px; height: 28px; border: 1.5px solid var(--ink, #1d1d1f); border-radius: 50%; font-size: 0.8125rem; text-transform: uppercase; } .ds-option:not([data-result]):hover { border-color: var(--ink, #1d1d1f); } .ds-option:not([data-result]):active { background: var(--label-2, #f2f2f7); transform: scale(0.985); } .ds-option:focus-visible { outline: 3px solid var(--focus, #3b82f6); outline-offset: 2px; } .ds-option[data-result=\"right\"] { border-color: var(--review, #15803d); background: #e2f3e7; font-weight: 600; } .ds-option[data-result=\"right\"] b { border-color: var(--review, #15803d); background: var(--review, #15803d); color: #fff; } .ds-option[data-result=\"wrong\"] { border-color: var(--wrong, #b91c1c); background: #fbe7e4; } .ds-option[data-result=\"wrong\"] b { border-color: var(--wrong, #b91c1c); background: var(--wrong, #b91c1c); color: #fff; }"
+    },
+    {
+      "name": "Ratings",
+      "kind": "custom",
+      "refersTo": "rating-again",
+      "description": "The four scheduling keys in the dock after an answer.",
+      "html": "<div class=\"ds-ratings\"><button class=\"ds-rating\"><span>Again</span><em>1 min</em></button><button class=\"ds-rating\" data-rating=\"hard\"><span>Hard</span><em>6 min</em></button><button class=\"ds-rating\" data-rating=\"good\"><span>Good</span><em>10 min</em></button><button class=\"ds-rating\" data-rating=\"easy\"><span>Easy</span><em>4 days</em></button></div>",
+      "css": ".ds-ratings { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; max-width: 420px; } .ds-rating { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; min-height: 64px; border: 0; border-radius: 18px; color: #fff; background: var(--wrong, #b91c1c); box-shadow: var(--shadow-control, 0 1px 2px rgb(0 0 0 / 0.07), 0 3px 10px -3px rgb(0 0 0 / 0.12)); font-family: -apple-system, BlinkMacSystemFont, system-ui, sans-serif; cursor: pointer; transition: filter 220ms cubic-bezier(0.32, 0.72, 0, 1), transform 220ms cubic-bezier(0.32, 0.72, 0, 1); } .ds-rating[data-rating=\"hard\"] { background: var(--learning, #c2410c); } .ds-rating[data-rating=\"good\"] { background: var(--review, #15803d); } .ds-rating[data-rating=\"easy\"] { background: var(--new, #1d4ed8); } .ds-rating span { font-size: 0.8125rem; font-weight: 700; letter-spacing: 0.07em; text-transform: uppercase; } .ds-rating em { font-style: normal; font-size: 0.875rem; } .ds-rating:hover { filter: brightness(1.12); } .ds-rating:active { transform: scale(0.96); } .ds-rating:focus-visible { outline: 3px solid var(--focus, #3b82f6); outline-offset: 2px; }"
+    },
+    {
+      "name": "Text Field",
+      "kind": "input",
+      "refersTo": "field",
+      "description": "Inputs, textareas and selects inside a label.",
+      "html": "<label class=\"ds-field\">Your note<input class=\"ds-input\" type=\"text\" value=\"Check the anion gap\"></label>",
+      "css": ".ds-field { display: grid; gap: 6px; max-width: 420px; color: var(--ink, #1d1d1f); font: 600 0.9375rem -apple-system, BlinkMacSystemFont, system-ui, sans-serif; } .ds-input { width: 100%; min-height: 48px; padding: 10px 14px; border: 0; border-radius: 12px; background: var(--label-2, #f2f2f7); box-shadow: inset 0 0 0 1px var(--rule, #d1d1d6); color: var(--ink, #1d1d1f); font: 400 1rem -apple-system, BlinkMacSystemFont, system-ui, sans-serif; } .ds-input:focus-visible { outline: 3px solid var(--focus, #3b82f6); outline-offset: 2px; }"
+    },
+    {
+      "name": "Grouped List Row with Switch",
+      "kind": "custom",
+      "refersTo": "list-row",
+      "description": "Settings rows: title, supporting line, control at the trailing edge.",
+      "html": "<div class=\"ds-list\"><label class=\"ds-row\"><span class=\"ds-row-text\">Shuffle options<small>Mix the order of answers each time</small></span><input class=\"ds-switch\" type=\"checkbox\" role=\"switch\" checked></label><label class=\"ds-row\"><span class=\"ds-row-text\">Show intervals</span><input class=\"ds-switch\" type=\"checkbox\" role=\"switch\"></label></div>",
+      "css": ".ds-list { border-radius: 14px; background: var(--paper, #fff); color: var(--ink, #1d1d1f); max-width: 420px; font-family: -apple-system, BlinkMacSystemFont, system-ui, sans-serif; letter-spacing: -0.01em; } .ds-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 54px; padding: 10px 16px; font-weight: 600; cursor: pointer; } .ds-row + .ds-row { box-shadow: inset 0 1px var(--rule, #d1d1d6); } .ds-row-text { flex: 1; min-width: 0; } .ds-row-text small { display: block; margin-top: 2px; font-size: 0.875rem; font-weight: 400; line-height: 1.3; color: var(--ink-2, #55555a); } .ds-switch { appearance: none; flex: none; position: relative; width: 51px; height: 31px; margin: 0; border-radius: 999px; background: #c9ccd1; cursor: pointer; transition: background-color 260ms cubic-bezier(0.32, 0.72, 0, 1); } .ds-switch::after { content: ''; position: absolute; top: 2px; left: 2px; width: 27px; height: 27px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 0.5px rgb(0 0 0 / 0.05), 0 3px 7px rgb(0 0 0 / 0.18); transition: transform 260ms cubic-bezier(0.32, 0.72, 0, 1); } .ds-switch:checked { background: var(--switch-on, #34c759); } .ds-switch:checked::after { transform: translateX(20px); } .ds-switch:focus-visible { outline: 3px solid var(--focus, #3b82f6); outline-offset: 2px; }"
+    },
+    {
+      "name": "Segmented Control",
+      "kind": "custom",
+      "refersTo": "segmented",
+      "description": "Appearance: system, light, dark.",
+      "html": "<div class=\"ds-seg\"><button class=\"ds-seg-item\">Auto</button><button class=\"ds-seg-item\" data-pressed>Light</button><button class=\"ds-seg-item\">Dark</button></div>",
+      "css": ".ds-seg { display: inline-flex; padding: 2px; border-radius: 10px; background: var(--label-2, #f2f2f7); } .ds-seg-item { min-width: 58px; min-height: 36px; padding: 0 10px; border: 0; border-radius: 8px; background: none; color: var(--ink, #1d1d1f); font: 500 0.9375rem -apple-system, BlinkMacSystemFont, system-ui, sans-serif; cursor: pointer; transition: background-color 220ms cubic-bezier(0.32, 0.72, 0, 1), box-shadow 220ms cubic-bezier(0.32, 0.72, 0, 1); } .ds-seg-item[data-pressed] { background: var(--paper, #fff); font-weight: 700; box-shadow: var(--shadow-control, 0 1px 2px rgb(0 0 0 / 0.07), 0 3px 10px -3px rgb(0 0 0 / 0.12)); } .ds-seg-item:focus-visible { outline: 3px solid var(--focus, #3b82f6); outline-offset: 2px; }"
+    },
+    {
+      "name": "Title Bar",
+      "kind": "nav",
+      "refersTo": "icon-button",
+      "description": "Sticky translucent bar on study, deck and drill screens.",
+      "html": "<header class=\"ds-bar\"><button class=\"ds-icon-btn\" aria-label=\"Back\"><svg viewBox=\"0 0 20 20\" aria-hidden=\"true\"><path d=\"M12 4l-6 6 6 6\"/></svg></button><div><h1 class=\"ds-bar-title\">CC1</h1><p class=\"ds-bar-counts\"><span><b>12</b> new</span><span><b>4</b> learning</span><span><b>31</b> due</span></p></div></header>",
+      "css": ".ds-bar { display: flex; align-items: center; gap: 12px; padding: 14px 14px 12px; background: var(--bar, rgb(245 245 247 / 0.78)); -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px); color: var(--shell-text, #1d1d1f); font-family: -apple-system, BlinkMacSystemFont, system-ui, sans-serif; } .ds-icon-btn { flex: none; display: grid; place-items: center; width: 44px; min-height: 44px; border: 0; border-radius: 999px; background: var(--shell-fill, rgb(118 118 128 / 0.12)); color: inherit; cursor: pointer; transition: background-color 220ms cubic-bezier(0.32, 0.72, 0, 1), transform 220ms cubic-bezier(0.32, 0.72, 0, 1); } .ds-icon-btn svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; } .ds-icon-btn:hover { background: color-mix(in srgb, var(--shell-text, #1d1d1f) 16%, transparent); } .ds-icon-btn:active { transform: scale(0.97); } .ds-icon-btn:focus-visible { outline: 3px solid var(--focus, #3b82f6); outline-offset: 2px; } .ds-bar-title { margin: 0; font-size: 1.1875rem; font-weight: 700; letter-spacing: -0.02em; line-height: 1.2; } .ds-bar-counts { display: flex; gap: 12px; margin: 0; font-size: 0.875rem; color: var(--shell-text-2, #6e6e73); font-variant-numeric: tabular-nums; } .ds-bar-counts span:nth-child(1) b { color: var(--new-lit, #1d4ed8); } .ds-bar-counts span:nth-child(2) b { color: var(--learning-lit, #c2410c); } .ds-bar-counts span:nth-child(3) b { color: var(--review-lit, #15803d); }"
+    },
+    {
+      "name": "Brand Bar",
+      "kind": "nav",
+      "refersTo": "brand-bar",
+      "description": "Sticky translucent bar on the shelf: the mark and the wordmark.",
+      "html": "<header class=\"ds-brand\"><svg class=\"ds-brand-mark\" viewBox=\"0 0 64 64\" aria-hidden=\"true\"><rect width=\"64\" height=\"64\" rx=\"15\" fill=\"#1d1d1f\"/><rect x=\"18\" y=\"13\" width=\"34\" height=\"38\" rx=\"7\" fill=\"#fff\" opacity=\".3\" transform=\"rotate(9 35 32)\"/><clipPath id=\"ds-logo-card\"><rect x=\"13\" y=\"14\" width=\"36\" height=\"38\" rx=\"7\"/></clipPath><g clip-path=\"url(#ds-logo-card)\"><rect x=\"13\" y=\"14\" width=\"36\" height=\"38\" fill=\"#f5f5f7\"/><rect x=\"13\" y=\"14\" width=\"36\" height=\"11\" fill=\"#2563eb\"/></g><path d=\"M33.5 28.5l-9 11.5h6l-2 9 9-11.5h-6z\" fill=\"#1d1d1f\" stroke=\"#1d1d1f\" stroke-width=\"1.6\" stroke-linejoin=\"round\"/></svg><span class=\"ds-brand-name\">Flashcard<b>x</b></span></header>",
+      "css": ".ds-brand { display: flex; align-items: center; gap: 10px; padding: 12px 20px; background: var(--bar, rgb(245 245 247 / 0.78)); -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px); color: var(--shell-text, #1d1d1f); font-family: -apple-system, BlinkMacSystemFont, system-ui, 'Segoe UI', Roboto, sans-serif; } .ds-brand-mark { flex: none; width: 34px; height: 34px; border-radius: 8px; box-shadow: var(--shadow-control, 0 1px 2px rgb(0 0 0 / 0.07), 0 3px 10px -3px rgb(0 0 0 / 0.12)); } .ds-brand-name { font-size: 1.1875rem; font-weight: 700; letter-spacing: -0.03em; } .ds-brand-name b { color: var(--new-lit, #1d4ed8); }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Reagent Label",
+    "overview": "Every card is a label off a reagent bottle: a band across the top states what the thing is, a heavy numeral says where you are, the body carries the question, and a ruled lot line closes it. The label is the one loud object on screen. Everything around it is a quiet, Apple-like shell: the platform's own interface typeface, round corners, capsule controls, soft low shadows, a translucent blurred bar, bottom sheets, grouped lists with switches.\n\nTwo layers, two behaviours. The shell changes with the theme (pale grey in light, dark grey in dark). The labels do not: they stay light paper with dark ink in both themes, so a question reads the same at midnight as at noon. Colour belongs to card state only: blue is new, orange is learning, green is review, red is a wrong pick and Again.\n\nThe system refuses the loud gamified study app and the anonymous white-card-on-grey app alike. The earlier navy shell is retired; the dark shell is grey, never navy and never pure black.",
+    "keyCharacteristics": [
+      "Label anatomy on every surface: band, body, lot line.",
+      "Labels stay light in both themes; only the shell flips.",
+      "Four state colours and ink. No decorative colour.",
+      "System type with tight negative tracking; heavy tabular numerals.",
+      "Capsules, 22px label corners, soft shadows, one translucent bar at the top of each screen.",
+      "Motion on the iOS sheet curve, removed entirely under reduced motion."
+    ],
+    "rules": [
+      {
+        "name": "The Light Label Rule",
+        "body": "Labels are light paper with dark ink in both themes, and declare `color-scheme: light` so their form controls follow. A dark card is not part of this system.",
+        "section": "colors"
+      },
+      {
+        "name": "The State Colour Rule",
+        "body": "Blue, orange, green and red mean new, learning, review and wrong, and nothing else. Chrome, emphasis and decoration use ink or the shell neutrals. The brand is the single exception: the mark draws a new card, band and all, and the \"x\" of the wordmark takes the lit blue.",
+        "section": "colors"
+      },
+      {
+        "name": "The Lit Rule",
+        "body": "A state colour placed directly on the shell uses its lit token; on a label it uses the base token. Base tokens on the dark shell fail contrast.",
+        "section": "colors"
+      },
+      {
+        "name": "The Grey Shell Rule",
+        "body": "The dark shell is dark grey (`shell-dark`). Not black, not navy.",
+        "section": "colors"
+      },
+      {
+        "name": "The Label Furniture Rule",
+        "body": "Tracked capitals belong to label furniture: the band state, the lot line, numeral captions, rating names. Headings, prompts, buttons and body text are sentence case with negative tracking.",
+        "section": "typography"
+      },
+      {
+        "name": "The Heavy Number Rule",
+        "body": "A count that matters is set at 800 with tight tracking and tabular figures; its unit or caption sits beside or under it in a smaller, lighter voice.",
+        "section": "typography"
+      },
+      {
+        "name": "The One Blur Rule",
+        "body": "Translucency and blur belong to the sticky bar at the top of a screen (the brand bar on the shelf, the title bar elsewhere) and to nothing else. Labels, sheets and controls are opaque.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Lot Line Rule",
+        "body": "A label that ends with secondary actions or provenance closes on a lot line: a 1.5px ink rule, inset to the label padding, with tracked-capital text and underlined text links.",
+        "section": "shapes"
+      }
+    ],
+    "dos": [
+      "Do build every new surface as a label: band, body, and a lot line when there are secondary actions.",
+      "Do keep labels light in both themes and let only the shell tokens change under `[data-theme=\"dark\"]`.",
+      "Do use the lit state tokens for state colour on the shell and the base tokens on a label.",
+      "Do use the system font stack, tabular figures, and weight 800 for counts.",
+      "Do use capsules for shell and footer buttons, 22px for labels, 14px and 12px inside them.",
+      "Do pair every right or wrong colour with a second signal: border, weight, filled letter disc.",
+      "Do move things on `cubic-bezier(0.32, 0.72, 0, 1)`, keep staggered entrances to the shelf, and keep the reduced-motion switch-off intact.",
+      "Do give the shelf room: 48px between rows of decks and around the greeting, 24px inside a deck label.",
+      "Do keep touch targets at 44px or more and the rating keys at 64px, pinned to the bottom edge on touch screens."
+    ],
+    "donts": [
+      "Don't bring back the navy shell or use pure black; the dark shell is `shell-dark`.",
+      "Don't make cards dark in dark mode.",
+      "Don't remove the coloured band from study cards.",
+      "Don't use blue, orange, green or red for anything other than new, learning, review and wrong; the brand mark and the \"x\" of the wordmark are the only exception.",
+      "Don't load a display webfont or set headings in tracked capitals.",
+      "Don't add blur or translucency beyond the sticky bar at the top of a screen, or stack a second bar under it.",
+      "Don't put more than one ink primary button on a label."
+    ]
+  }
+}

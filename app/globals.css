@@ -1,31 +1,64 @@
-/* Reagent label: deep navy shell, label-white stock, ink rules. Blue new, orange learning, green review; red for a wrong pick and Again. */
+/* Label cards (a band, a number, a ruled lot line) on a quiet Apple-like shell: system type, round corners, soft shadows,
+   translucent bars, sheets. Blue new, orange learning, green review; red for a wrong pick and Again.
+   next-themes sets data-theme; the labels stay light in both themes, only the shell changes. */
 :root {
-  --shell: #13213b;
-  --shell-raised: #1f3157;
-  --shell-line: #5f7399;
-  --shell-text: #eef2f8;
-  --shell-text-2: #b9c4d8;
+  color-scheme: light;
+  --shell: #f5f5f7;
+  --shell-line: #c7c7cc;
+  --shell-text: #1d1d1f;
+  --shell-text-2: #6e6e73;
+  --shell-fill: rgb(118 118 128 / 0.12);
+  --bar: rgb(245 245 247 / 0.78);
 
-  --label: #f5f6f2;
-  --label-2: #e7e8e1;
+  --label: #ffffff;
+  --label-2: #f2f2f7;
   --paper: #ffffff;
-  --rule: #c2c5bb;
-  --ink: #14171a;
-  --ink-2: #474c52;
+  --rule: #d1d1d6;
+  --under: #e3e3e8;
+  --ink: #1d1d1f;
+  --ink-2: #55555a;
 
   --new: #1d4ed8;
   --learning: #c2410c;
   --review: #15803d;
   --wrong: #b91c1c;
-  /* The same states where they sit on the dark shell. */
-  --new-lit: #8fb4ff;
-  --learning-lit: #ffab73;
-  --review-lit: #7fd99a;
-  --focus: #ffc46b;
+  /* The same states where they sit on the shell. */
+  --new-lit: #1d4ed8;
+  --learning-lit: #c2410c;
+  --review-lit: #15803d;
+  --focus: #3b82f6;
+  --switch-on: #34c759;
 
-  --condensed: 70%;
-  --radius: 6px;
-  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --shadow: 0 1px 2px rgb(0 0 0 / 0.05), 0 18px 36px -18px rgb(0 0 0 / 0.2);
+  --shadow-control: 0 1px 2px rgb(0 0 0 / 0.07), 0 3px 10px -3px rgb(0 0 0 / 0.12);
+  --radius: 22px;
+  --radius-s: 14px;
+  /* The curve iOS sheets move on: quick off the mark, long settle. */
+  --ease: cubic-bezier(0.32, 0.72, 0, 1);
+}
+/* Dark grey, not black: easier on the eyes over a long session. */
+[data-theme="dark"] {
+  color-scheme: dark;
+  --shell: #111113;
+  --shell-line: #48484d;
+  --shell-text: #f5f5f7;
+  --shell-text-2: #a1a1a6;
+  --shell-fill: rgb(118 118 128 / 0.26);
+  --bar: rgb(17 17 19 / 0.76);
+
+  --label: #f5f5f7;
+  --label-2: #e8e8ed;
+  --rule: #c7c7cc;
+  --under: #b9b9bf;
+
+  --new-lit: #6ea8ff;
+  --learning-lit: #ffa05c;
+  --review-lit: #4cd47a;
+  --focus: #6ea8ff;
+
+  /* The keyline keeps the ink band's outline against the dark shell. */
+  --shadow: 0 0 0 1px rgb(255 255 255 / 0.1), 0 1px 2px rgb(0 0 0 / 0.4), 0 20px 34px -18px rgb(0 0 0 / 0.8);
+  --shadow-control: 0 1px 2px rgb(0 0 0 / 0.35);
 }
 
 * {
@@ -46,20 +79,23 @@ body {
   overflow-x: clip;
   background: var(--shell);
   color: var(--shell-text);
-  font-family: var(--font-archivo), "Helvetica Neue", Arial, sans-serif;
+  /* San Francisco on Apple devices; each other platform's own interface face elsewhere. */
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  letter-spacing: -0.01em;
   font-size: 1.0625rem;
   line-height: 1.4;
   font-variant-numeric: tabular-nums;
+  caret-color: var(--focus);
   -webkit-font-smoothing: antialiased;
 }
 
 ::selection {
-  background: var(--focus);
-  color: var(--ink);
+  background: color-mix(in srgb, var(--focus) 35%, transparent);
 }
 
 button {
   font: inherit;
+  letter-spacing: inherit;
   color: inherit;
   background: none;
   border: 0;
@@ -70,9 +106,12 @@ button:disabled {
   cursor: default;
 }
 :focus-visible {
-  outline: 3px solid var(--ink);
+  outline: 3px solid var(--focus);
   outline-offset: 2px;
-  box-shadow: 0 0 0 6px var(--focus);
+}
+/* Base UI portals its pop-ups to <body>; the page stacks beneath them. */
+.root {
+  isolation: isolate;
 }
 
 .sr-only {
@@ -91,9 +130,9 @@ button:disabled {
   color: var(--ink);
   border-radius: var(--radius);
   overflow: hidden;
-  box-shadow:
-    0 1px 2px rgb(0 0 0 / 0.35),
-    0 18px 28px -18px rgb(0 0 0 / 0.7);
+  box-shadow: var(--shadow);
+  /* Labels are light in both themes, so their own form controls are too. */
+  color-scheme: light;
 }
 
 .band {
@@ -102,7 +141,7 @@ button:disabled {
   justify-content: space-between;
   gap: 16px;
   min-height: 54px;
-  padding: 8px 16px;
+  padding: 8px 20px;
   color: #fff;
   background: var(--new);
 }
@@ -117,30 +156,29 @@ button:disabled {
   color: var(--label);
 }
 .band-state {
-  font-size: 0.9375rem;
-  font-weight: 800;
-  font-stretch: var(--condensed);
-  letter-spacing: 0.14em;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
 }
 .band-name {
-  font-size: 1.375rem;
+  font-size: 1.25rem;
   font-weight: 700;
-  font-stretch: 78%;
-  line-height: 1.15;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
   text-wrap: balance;
 }
 .band-no {
   flex: none;
-  font-size: 1.875rem;
+  font-size: 1.75rem;
   font-weight: 800;
-  font-stretch: 66%;
+  letter-spacing: -0.03em;
   line-height: 1;
 }
 .band-no small {
-  font-size: 0.875rem;
+  font-size: 0.8125rem;
   font-weight: 500;
-  font-stretch: 80%;
+  letter-spacing: 0;
   opacity: 0.85;
 }
 
@@ -149,13 +187,12 @@ button:disabled {
   align-items: center;
   justify-content: space-between;
   gap: 6px 16px;
-  margin: 0 16px;
-  padding: 9px 0 11px;
+  margin: 0 20px;
+  padding: 10px 0 13px;
   border-top: 1.5px solid var(--ink);
-  font-size: 0.75rem;
+  font-size: 0.6875rem;
   font-weight: 600;
-  font-stretch: 78%;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.07em;
   text-transform: uppercase;
 }
 .lot-actions {
@@ -188,16 +225,16 @@ button:disabled {
   gap: 8px;
   min-height: 52px;
   padding: 0 18px;
-  border-radius: var(--radius);
+  border-radius: 999px;
   font-size: 1.0625rem;
-  font-weight: 700;
+  font-weight: 600;
   transition:
-    background-color 160ms var(--ease),
-    border-color 160ms var(--ease),
-    transform 160ms var(--ease);
+    background-color 220ms var(--ease),
+    transform 220ms var(--ease);
 }
-.btn:active:not(:disabled) {
-  transform: translateY(1px);
+.btn:active:not(:disabled),
+.icon-btn:active:not(:disabled) {
+  transform: scale(0.97);
 }
 .btn:disabled {
   opacity: 0.55;
@@ -218,11 +255,11 @@ button:disabled {
   color: var(--label);
 }
 .btn-ink:hover {
-  background: #2c3238;
+  background: #3a3a3c;
 }
 .btn-line {
   width: 100%;
-  border: 1.5px solid var(--ink);
+  box-shadow: inset 0 0 0 1.5px var(--ink);
 }
 .btn-line:hover {
   background: var(--label-2);
@@ -235,23 +272,24 @@ button:disabled {
 .btn-danger:hover {
   background: #991b1b;
 }
+/* Controls on the shell itself: soft translucent capsules, no outline. */
 .btn-shell,
 .icon-btn {
   min-height: 44px;
-  border: 1.5px solid var(--shell-line);
-  border-radius: var(--radius);
+  border-radius: 999px;
+  background: var(--shell-fill);
   color: var(--shell-text);
 }
 .btn-shell:hover:not(:disabled),
-.icon-btn:hover {
-  background: var(--shell-raised);
-  border-color: var(--shell-text-2);
+.icon-btn:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--shell-text) 16%, transparent);
 }
 .btn-label {
   width: 100%;
   min-height: 64px;
   background: var(--label);
   color: var(--ink);
+  box-shadow: var(--shadow-control);
 }
 .btn-label:hover {
   background: var(--paper);
@@ -267,15 +305,17 @@ button:disabled {
   display: grid;
   place-items: center;
   width: 44px;
-  transition: background-color 160ms var(--ease);
+  transition:
+    background-color 220ms var(--ease),
+    transform 220ms var(--ease);
 }
 kbd {
   font: inherit;
   font-size: 0.75rem;
   font-weight: 600;
   padding: 1px 6px;
-  border: 1.5px solid currentColor;
-  border-radius: 4px;
+  border: 1px solid currentColor;
+  border-radius: 6px;
   opacity: 0.75;
 }
 /* Keyboard hints only where there is a keyboard. */
@@ -299,10 +339,11 @@ textarea,
 select {
   width: 100%;
   min-height: 48px;
-  padding: 10px 12px;
-  border: 1.5px solid var(--ink);
-  border-radius: var(--radius);
-  background: var(--paper);
+  padding: 10px 14px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--label-2);
+  box-shadow: inset 0 0 0 1px var(--rule);
   color: var(--ink);
   font: inherit;
   font-size: 1rem;
@@ -355,12 +396,125 @@ legend {
   font-weight: 600;
 }
 
+/* A grouped list: rows with a control at the trailing edge. */
+.list {
+  border-radius: var(--radius-s);
+  background: var(--paper);
+}
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 54px;
+  padding: 10px 16px;
+  font-weight: 600;
+}
+label.row {
+  cursor: pointer;
+}
+.row + .row {
+  box-shadow: inset 0 1px var(--rule);
+}
+.row-text {
+  flex: 1;
+  min-width: 0;
+}
+.row-text small {
+  display: block;
+  margin-top: 2px;
+  font-size: 0.875rem;
+  font-weight: 400;
+  line-height: 1.3;
+  color: var(--ink-2);
+}
+.row input[type="number"] {
+  flex: none;
+  width: 5.5rem;
+  min-height: 40px;
+  padding: 6px 12px;
+  text-align: right;
+}
+.switch {
+  flex: none;
+  display: flex;
+  width: 51px;
+  height: 31px;
+  padding: 2px;
+  border-radius: 999px;
+  background: #c9ccd1;
+  transition: background-color 260ms var(--ease);
+}
+.switch[data-checked] {
+  background: var(--switch-on);
+}
+.switch-thumb {
+  width: 27px;
+  height: 27px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow:
+    0 0 0 0.5px rgb(0 0 0 / 0.05),
+    0 3px 7px rgb(0 0 0 / 0.18);
+  transition: transform 260ms var(--ease);
+}
+.switch[data-checked] .switch-thumb {
+  transform: translateX(20px);
+}
+.seg {
+  flex: none;
+  display: flex;
+  padding: 2px;
+  border-radius: 10px;
+  background: var(--label-2);
+}
+.seg-item {
+  min-width: 58px;
+  min-height: 36px;
+  padding: 0 10px;
+  border-radius: 8px;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  transition:
+    background-color 220ms var(--ease),
+    box-shadow 220ms var(--ease);
+}
+.seg-item[data-pressed] {
+  background: var(--paper);
+  font-weight: 700;
+  box-shadow: var(--shadow-control);
+}
+
+/* ---------- The mark ---------- */
+
+/* A label card in miniature, so it stays light in both themes and needs no tile behind it. */
+.mark {
+  overflow: visible;
+  filter: drop-shadow(0 1px 1.5px rgb(0 0 0 / 0.24));
+}
+.mark-back {
+  fill: color-mix(in srgb, var(--shell-text) 28%, var(--shell));
+}
+.mark-card {
+  fill: var(--label);
+}
+.mark-band {
+  fill: var(--new);
+}
+.mark-bolt {
+  fill: var(--ink);
+  stroke: var(--ink);
+  stroke-width: 1.3;
+  stroke-linejoin: round;
+}
+
 /* ---------- Deck shelf ---------- */
 
 .shelf {
   max-width: 1080px;
   margin: 0 auto;
-  padding: max(20px, env(safe-area-inset-top)) 16px 40px;
+  --gutter: 20px;
+  padding: 0 var(--gutter) 56px;
 }
 .shelf-head {
   display: flex;
@@ -376,25 +530,41 @@ legend {
 .shelf-tools .btn {
   padding: 0 14px;
 }
+.settings {
+  background: var(--label-2);
+}
 .settings-body {
   display: grid;
-  gap: 6px;
-  max-width: 62ch;
-  padding: 18px 16px 12px;
+  gap: 16px;
+  padding: 16px 16px 20px;
 }
-.settings-body .field {
-  max-width: 16rem;
-  margin-bottom: 6px;
-}
+/* Study takes the row; Progress sits beside it and drops below only when the label runs long. */
 .deck-actions {
-  display: grid;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
   gap: 8px;
+}
+.deck-actions .btn {
+  min-height: 44px;
+  font-size: 0.9375rem;
+}
+.deck-actions .btn-ink {
+  flex: 1 1 auto;
+  width: auto;
+}
+.deck-actions .btn-line {
+  flex: 0 1 auto;
+  width: auto;
+  padding: 0 18px;
+}
+.deck-actions .deck-status {
+  flex: 1 1 100%;
 }
 .shelf-head h1 {
   font-size: 2.125rem;
-  font-weight: 800;
-  font-stretch: 68%;
-  letter-spacing: 0.02em;
+  font-weight: 700;
+  letter-spacing: -0.02em;
   line-height: 1;
 }
 .shelf-list {
@@ -406,13 +576,14 @@ legend {
 .deck {
   display: flex;
   flex-direction: column;
+  cursor: pointer;
 }
 .deck-body {
   flex: 1;
   display: flex;
   flex-direction: column;
-  gap: 18px;
-  padding: 18px 16px;
+  gap: 16px;
+  padding: 18px 20px 20px;
 }
 .deck-status {
   color: var(--ink-2);
@@ -423,17 +594,17 @@ legend {
   gap: 8px;
 }
 .tally dt {
-  font-size: 0.75rem;
+  font-size: 0.6875rem;
   font-weight: 600;
-  font-stretch: 78%;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.07em;
   text-transform: uppercase;
   color: var(--ink-2);
 }
 .tally dd {
+  margin-top: 4px;
   font-size: 2rem;
   font-weight: 800;
-  font-stretch: 66%;
+  letter-spacing: -0.035em;
   line-height: 1.1;
 }
 .tally [data-state="new"] dd {
@@ -459,9 +630,9 @@ legend {
 }
 .notice {
   margin-bottom: 16px;
-  padding: 12px 14px;
+  padding: 14px 16px;
   border: 1.5px solid var(--wrong);
-  border-radius: var(--radius);
+  border-radius: var(--radius-s);
   background: #fbe9e7;
   color: #6f1616;
   font-weight: 500;
@@ -473,24 +644,33 @@ legend {
   display: flex;
   flex-direction: column;
   min-height: 100dvh;
+  --gutter: 14px;
   max-width: 760px;
   margin: 0 auto;
-  padding: 0 14px;
+  padding: 0 var(--gutter);
 }
+/* The bar floats over the page: what scrolls beneath shows through it, softened. */
 .study-head {
+  position: sticky;
+  top: 0;
+  z-index: 4;
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: max(14px, env(safe-area-inset-top)) 0 12px;
+  margin: 0 calc(var(--gutter) * -1);
+  padding: max(14px, env(safe-area-inset-top)) var(--gutter) 12px;
+  background: var(--bar);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  backdrop-filter: saturate(180%) blur(20px);
 }
 .study-title {
   min-width: 0;
 }
 .study-title h1 {
-  font-size: 1.375rem;
+  font-size: 1.1875rem;
   font-weight: 700;
-  font-stretch: 78%;
-  line-height: 1.15;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -520,9 +700,9 @@ legend {
 .ticks i {
   flex: 1;
   min-width: 0;
-  border-radius: 1px;
+  border-radius: 3px;
   background: var(--shell-line);
-  transition: background-color 200ms var(--ease);
+  transition: background-color 300ms var(--ease);
 }
 .ticks[data-dense="1"] {
   gap: 1px;
@@ -563,16 +743,16 @@ legend {
 .sheet::before {
   content: "";
   position: absolute;
-  inset: 12px 8px -8px;
+  inset: 12px 10px -8px;
   border-radius: var(--radius);
-  background: #cfcdc2;
+  background: var(--under);
 }
 .sheet .card {
   position: relative;
   flex: 1;
   display: flex;
   flex-direction: column;
-  animation: rise 220ms var(--ease);
+  animation: rise 420ms var(--ease);
 }
 .sheet .card-body {
   flex: 1;
@@ -582,11 +762,11 @@ legend {
   inset: 0 0 auto;
   z-index: 2;
   pointer-events: none;
-  animation: slide-off 240ms cubic-bezier(0.5, 0, 0.9, 0.4) forwards;
+  animation: slide-off 260ms cubic-bezier(0.5, 0, 0.9, 0.4) forwards;
 }
 @keyframes rise {
   from {
-    transform: translateY(8px) scale(0.975);
+    transform: translateY(10px) scale(0.97);
   }
 }
 @keyframes slide-off {
@@ -596,16 +776,17 @@ legend {
 }
 @keyframes breathe {
   to {
-    opacity: 0.5;
+    opacity: 0.85;
   }
 }
 
 .card-body {
-  padding: 18px 16px 20px;
+  padding: 20px 20px 22px;
 }
 .prompt {
   font-size: 1.1875rem;
   font-weight: 600;
+  letter-spacing: -0.015em;
   line-height: 1.36;
   overflow-wrap: anywhere;
 }
@@ -629,8 +810,8 @@ legend {
   max-width: 100%;
   height: auto;
   margin-top: 10px;
-  border: 1.5px solid var(--rule);
-  border-radius: 4px;
+  border: 1px solid var(--rule);
+  border-radius: 12px;
   background: var(--paper);
 }
 .options {
@@ -645,17 +826,18 @@ legend {
   gap: 12px;
   width: 100%;
   min-height: 52px;
-  padding: 10px 12px;
+  padding: 10px 14px;
   border: 1.5px solid var(--rule);
-  border-radius: var(--radius);
+  border-radius: var(--radius-s);
   background: var(--paper);
   color: var(--ink);
   font-size: 1.0625rem;
   line-height: 1.3;
   text-align: left;
   transition:
-    border-color 160ms var(--ease),
-    background-color 160ms var(--ease);
+    border-color 220ms var(--ease),
+    background-color 220ms var(--ease),
+    transform 220ms var(--ease);
 }
 .option b {
   flex: none;
@@ -664,9 +846,8 @@ legend {
   width: 28px;
   height: 28px;
   border: 1.5px solid var(--ink);
-  border-radius: 3px;
-  font-size: 0.875rem;
-  font-stretch: 78%;
+  border-radius: 50%;
+  font-size: 0.8125rem;
   text-transform: uppercase;
 }
 .option img {
@@ -678,6 +859,7 @@ legend {
 }
 .option:not([aria-disabled]):active {
   background: var(--label-2);
+  transform: scale(0.985);
 }
 .option[aria-disabled] {
   cursor: default;
@@ -732,8 +914,8 @@ legend {
 }
 .note {
   margin-top: 14px;
-  padding: 10px 12px;
-  border-left: 3px solid var(--ink);
+  padding: 12px 14px;
+  border-radius: 12px;
   background: var(--label-2);
   font-size: 1rem;
   white-space: pre-wrap;
@@ -741,7 +923,7 @@ legend {
 .dialog-body {
   display: grid;
   gap: 16px;
-  padding: 18px 16px 20px;
+  padding: 18px 20px 22px;
 }
 .editor-q {
   display: -webkit-box;
@@ -760,39 +942,59 @@ legend {
   margin: 0;
   font-size: 0.9375rem;
 }
-/* ---------- Pop-ups: a label lifted over the dimmed page ---------- */
+/* ---------- Pop-ups: a sheet from the bottom edge on a phone, a centred panel on wider screens ---------- */
+.dialog-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  background: rgb(0 0 0 / 0.45);
+  transition: opacity 420ms var(--ease);
+}
 .dialog {
-  width: min(540px, calc(100vw - 32px));
-  max-width: none;
-  max-height: calc(100dvh - 32px);
-  margin: auto;
-  padding: 0;
-  border: 0;
-  border-radius: var(--radius);
-  background: none;
+  position: fixed;
+  inset: auto 0 0;
+  z-index: 11;
+  max-height: calc(100dvh - 44px);
+  border-radius: 26px 26px 0 0;
   overflow: auto;
   overscroll-behavior: contain;
-  box-shadow: 0 28px 56px -20px rgb(0 0 0 / 0.75);
+  box-shadow: 0 -10px 44px rgb(0 0 0 / 0.3);
+  transition:
+    transform 460ms var(--ease),
+    opacity 300ms var(--ease);
 }
-.dialog[open] {
-  animation: dialog-in 200ms var(--ease);
+.dialog-backdrop[data-starting-style],
+.dialog-backdrop[data-ending-style] {
+  opacity: 0;
 }
-.dialog::backdrop {
-  background: rgb(6 11 22 / 0.66);
-  animation: backdrop-in 200ms var(--ease);
+.dialog[data-starting-style],
+.dialog[data-ending-style] {
+  transform: translateY(100%);
 }
 .dialog > .label {
+  border-radius: 0;
   box-shadow: none;
+  padding-bottom: env(safe-area-inset-bottom);
 }
-@keyframes dialog-in {
-  from {
-    opacity: 0;
-    transform: translateY(10px);
+[data-theme="dark"] .dialog {
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.1), 0 -10px 44px rgb(0 0 0 / 0.3);
+}
+@media (min-width: 600px) {
+  .dialog {
+    inset: 50% auto auto 50%;
+    width: min(520px, calc(100vw - 48px));
+    max-height: calc(100dvh - 48px);
+    border-radius: 24px;
+    translate: -50% -50%;
+    box-shadow: 0 30px 80px -20px rgb(0 0 0 / 0.55);
   }
-}
-@keyframes backdrop-in {
-  from {
+  [data-theme="dark"] .dialog {
+    box-shadow: 0 0 0 1px rgb(255 255 255 / 0.1), 0 30px 80px -20px rgb(0 0 0 / 0.7);
+  }
+  .dialog[data-starting-style],
+  .dialog[data-ending-style] {
     opacity: 0;
+    transform: scale(0.95);
   }
 }
 .done .prompt {
@@ -811,7 +1013,7 @@ legend {
   z-index: 3;
   margin-top: auto;
   padding: 22px 0 max(14px, env(safe-area-inset-bottom));
-  background: linear-gradient(to bottom, transparent, var(--shell) 14px);
+  background: linear-gradient(to bottom, transparent, var(--shell) 16px);
 }
 .dock-hint {
   display: flex;
@@ -824,7 +1026,7 @@ legend {
 .ratings {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  gap: 6px;
+  gap: 8px;
 }
 .rating {
   position: relative;
@@ -834,12 +1036,13 @@ legend {
   justify-content: center;
   gap: 1px;
   min-height: 64px;
-  border-radius: var(--radius);
+  border-radius: 18px;
   color: #fff;
   background: var(--wrong);
+  box-shadow: var(--shadow-control);
   transition:
-    filter 160ms var(--ease),
-    transform 160ms var(--ease);
+    filter 220ms var(--ease),
+    transform 220ms var(--ease);
 }
 .rating[data-rating="hard"] {
   background: var(--learning);
@@ -854,13 +1057,12 @@ legend {
   filter: brightness(1.12);
 }
 .rating:active {
-  transform: translateY(1px);
+  transform: scale(0.96);
 }
 .rating span {
-  font-size: 0.9375rem;
-  font-weight: 800;
-  font-stretch: var(--condensed);
-  letter-spacing: 0.1em;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0.07em;
   text-transform: uppercase;
 }
 .rating em {
@@ -869,8 +1071,9 @@ legend {
 }
 .rating kbd {
   position: absolute;
-  top: 6px;
-  left: 9px;
+  top: 5px;
+  left: 8px;
+  font-size: 0.625rem;
   border: 0;
   padding: 0;
   opacity: 1;
@@ -878,7 +1081,7 @@ legend {
 
 @media (min-width: 720px) {
   .study {
-    padding: 0 24px;
+    --gutter: 24px;
   }
   .study-head {
     padding-top: 28px;
@@ -897,14 +1100,16 @@ legend {
   .card-body {
     padding: 28px 28px 30px;
   }
-  .card .lot {
+  .card .lot,
+  .dialog .lot {
     margin: 0 28px;
   }
   .prompt {
     font-size: 1.375rem;
   }
   .shelf {
-    padding: 48px 32px 64px;
+    --gutter: 32px;
+    padding-bottom: 64px;
   }
   .shelf-head {
     margin-bottom: 28px;
@@ -915,6 +1120,12 @@ legend {
   .option {
     min-height: 56px;
     font-size: 1.125rem;
+  }
+}
+
+@media (max-width: 719px) {
+  .rating kbd {
+    display: none;
   }
 }
 
@@ -965,8 +1176,7 @@ legend {
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
-  *::after,
-  *::backdrop {
+  *::after {
     animation: none !important;
     transition: none !important;
   }
