@@ -87,7 +87,7 @@ const TABS: Record<string, Topic[]> = {
       icon: "M10 4v12M4 10h12",
       body: (
         <>
-          <p>Open any deck and tap Add a card. Type a question and an answer, and add a picture if you like. Add wrong choices, one per line, to make it multiple choice.</p>
+          <p>Open any deck and tap Add a card. Choose Flip card or Multiple choice, then fill it in. You can add a picture to the question.</p>
           <p>To change or delete one you wrote, find it with the magnifier, open it and tap Edit.</p>
         </>
       ),

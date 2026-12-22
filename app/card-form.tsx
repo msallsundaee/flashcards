@@ -2,6 +2,8 @@
 
 import "./card-form.css";
 import { useRef, useState } from "react";
+import { Toggle } from "@base-ui/react/toggle";
+import { ToggleGroup } from "@base-ui/react/toggle-group";
 import type { Card } from "@/lib/apkg";
 import { ownCard } from "@/lib/cards";
 
@@ -21,28 +23,36 @@ async function shrink(file: File): Promise<string> {
   return canvas.toDataURL("image/jpeg", 0.85);
 }
 
+// Three wrong choices to start, the usual A to D. Rows left empty are ignored.
+const BLANK = ["", "", ""];
+// ownCard keeps at most this many.
+const MOST = 7;
+
 /** Write a card, or change one written here. After adding, the form empties and stays open for the next card. */
 export function CardForm({ card, onSave, onClose, onDelete }: { card?: Card; onSave: (card: Card) => Promise<void>; onClose: () => void; onDelete?: () => void }) {
   const [q, setQ] = useState(card?.own?.q ?? "");
   const [a, setA] = useState(card?.own?.a ?? "");
-  const [others, setOthers] = useState(card?.own?.others.join("\n") ?? "");
+  const [kind, setKind] = useState(card?.own?.others.length ? "choice" : "flip");
+  const [others, setOthers] = useState(() => [...(card?.own?.others ?? []), ...BLANK].slice(0, Math.max(BLANK.length, card?.own?.others.length ?? 0)));
+  const choices = useRef<HTMLFieldSetElement>(null);
+  const multiple = kind === "choice";
   const [image, setImage] = useState(card?.own?.image);
   const picker = useRef<HTMLInputElement>(null);
   const [added, setAdded] = useState(0);
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
   const question = useRef<HTMLTextAreaElement>(null);
-  const ready = (!!q.trim() || !!image) && !!a.trim() && !saving;
+  const ready = (!!q.trim() || !!image) && !!a.trim() && (!multiple || others.some((o) => o.trim() && o.trim() !== a.trim())) && !saving;
 
   async function save() {
     setSaving(true);
     setError("");
     try {
-      await onSave(ownCard({ q, a, others: others.split("\n"), image }, card?.id));
+      await onSave(ownCard({ q, a, others: multiple ? others : [], image }, card?.id));
       if (card) return;
       setQ("");
       setA("");
-      setOthers("");
+      setOthers(BLANK);
       setImage(undefined);
       setAdded(added + 1);
       question.current?.focus();
@@ -80,6 +90,17 @@ export function CardForm({ card, onSave, onClose, onDelete }: { card?: Card; onS
           if (ready) save();
         }}
       >
+        <div className="kind">
+          <ToggleGroup className="seg" aria-label="Kind of card" value={[kind]} onValueChange={(v) => v[0] && setKind(v[0])}>
+            <Toggle className="seg-item" value="flip">
+              Flip card
+            </Toggle>
+            <Toggle className="seg-item" value="choice">
+              Multiple choice
+            </Toggle>
+          </ToggleGroup>
+          <p>{multiple ? "You pick the answer from a list." : "You think of the answer, then flip to check."}</p>
+        </div>
         <label className="field">
           Question
           <textarea ref={question} rows={2} value={q} data-focus onChange={(e) => setQ(e.target.value)} />
@@ -109,14 +130,51 @@ export function CardForm({ card, onSave, onClose, onDelete }: { card?: Card; onS
             }}
           />
         </div>
-        <label className="field">
-          Answer
-          <textarea rows={2} value={a} onChange={(e) => setA(e.target.value)} />
-        </label>
-        <label className="field">
-          Wrong choices, one per line (optional)
-          <textarea rows={3} value={others} placeholder="Add some to make it multiple choice" onChange={(e) => setOthers(e.target.value)} />
-        </label>
+        {multiple ? (
+          <fieldset className="choices" ref={choices}>
+            <legend>Choices</legend>
+            <div className="choice" data-right>
+              <svg viewBox="0 0 20 20" aria-hidden="true">
+                <path d="M5 10.5l3.5 3.5L15 6.5" />
+              </svg>
+              <textarea rows={1} value={a} aria-label="Right answer" placeholder="Right answer" onChange={(e) => setA(e.target.value)} />
+            </div>
+            {others.map((text, i) => (
+              <div className="choice" key={i}>
+                <svg viewBox="0 0 20 20" aria-hidden="true">
+                  <path d="M6 6l8 8M14 6l-8 8" />
+                </svg>
+                <textarea
+                  rows={1}
+                  value={text}
+                  aria-label={`Wrong choice ${i + 1}`}
+                  placeholder="Wrong choice"
+                  onChange={(e) => setOthers(others.map((o, n) => (n === i ? e.target.value : o)))}
+                />
+              </div>
+            ))}
+            <div className="choices-foot">
+              <span>The order is mixed for you.</span>
+              {others.length < MOST && (
+                <button
+                  className="link"
+                  type="button"
+                  onClick={() => {
+                    setOthers([...others, ""]);
+                    requestAnimationFrame(() => choices.current?.querySelector<HTMLTextAreaElement>(".choice:nth-last-child(2) textarea")?.focus());
+                  }}
+                >
+                  Add a choice
+                </button>
+              )}
+            </div>
+          </fieldset>
+        ) : (
+          <label className="field">
+            Answer
+            <textarea rows={2} value={a} onChange={(e) => setA(e.target.value)} />
+          </label>
+        )}
         {error && (
           <p className="field-error" role="alert">
             {error}
