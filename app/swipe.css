@@ -1,0 +1,64 @@
+/* Swipe to rate: a revealed card follows the finger, says what letting go will do, and leaves the way it was thrown. */
+
+.sheet[data-swipe] {
+  /* Up and down still scrolls and two fingers still zoom; sideways is ours. */
+  touch-action: pan-y pinch-zoom;
+}
+.sheet[data-swipe] .card {
+  transform: translateX(calc(var(--dx, 0) * 1px)) rotate(calc(var(--dx, 0) * 0.03deg));
+  transition: transform 320ms var(--ease);
+}
+.sheet[data-drag] .card {
+  transition: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* The verdict, on the side of the card that stays in view. */
+[data-out] > .card {
+  position: relative;
+}
+[data-out] > .card::after {
+  position: absolute;
+  z-index: 1;
+  top: 70px;
+  padding: 8px 18px;
+  border-radius: 999px;
+  color: #fff;
+  box-shadow: var(--shadow-control);
+  font-size: 1.0625rem;
+  font-weight: 700;
+}
+[data-out="good"] > .card::after {
+  content: "Good";
+  left: 20px;
+  background: var(--review);
+}
+[data-out="again"] > .card::after {
+  content: "Again";
+  right: 20px;
+  background: var(--wrong);
+}
+
+.leaving[data-out] {
+  --side: 1;
+  animation: fling 280ms ease-out forwards;
+}
+.leaving[data-out="again"] {
+  --side: -1;
+}
+@keyframes fling {
+  from {
+    transform: translateX(calc(var(--dx) * 1px)) rotate(calc(var(--dx) * 0.03deg));
+  }
+  to {
+    transform: translateX(calc(var(--side) * 118%)) rotate(calc(var(--side) * 8deg));
+  }
+}
+
+.swipe-hint {
+  margin-bottom: 10px;
+  text-align: center;
+  font-size: 0.875rem;
+  color: var(--shell-text-2);
+}

@@ -2,10 +2,11 @@
 
 import "./deck.css";
 import { Dialog } from "./card";
+import { CardForm } from "./card-form";
 import { useState } from "react";
-import type { Deck } from "@/lib/apkg";
+import type { Card, Deck } from "@/lib/apkg";
 import { KNOWN_DAYS, breakdown, missedToday, mostMissed, plain } from "@/lib/cards";
-import { allowMore, loadEdits, loadMisses, studyAllToday, today } from "@/lib/store";
+import { allowMore, loadEdits, loadMisses, loadSession, resetProgress, saveSession, studyAllToday, today } from "@/lib/store";
 
 const WEEKS = KNOWN_DAYS / 7;
 const PARTS = [
@@ -17,21 +18,26 @@ const PARTS = [
 
 type Row = { id: string; n: number; text: string; times?: number };
 
-export default function DeckPage({ deck, onBack, onOpen, onRename }: { deck: Deck; onBack: () => void; onOpen: (query: string) => void; onRename: (name: string) => void }) {
+export default function DeckPage({ deck, onBack, onOpen, onRename, onCards }: { deck: Deck; onBack: () => void; onOpen: (query: string) => void; onRename: (name: string) => void; onCards: (cards: Card[]) => Promise<Deck> }) {
   const [renaming, setRenaming] = useState(false);
   const [name, setName] = useState(deck.name);
   // How many cards to study this session: all that are waiting, a preset, or a typed number.
-  const [choice, setChoice] = useState("all");
-  const [size, setSize] = useState("");
+  const [{ choice, size }, setSession] = useState(loadSession);
+  const pickSession = (next: { choice: string; size: string }) => {
+    saveSession(next);
+    setSession(next);
+  };
+  const [resetting, setResetting] = useState(false);
+  const [adding, setAdding] = useState(false);
   const last = deck.cards.length;
-  // Read once on mount: the page remounts whenever the user comes back to it.
-  const [saved] = useState(() => {
-    const t = today(deck);
+  // Read on mount (the page remounts whenever the user comes back to it) and again after a reset or an added card.
+  const read = (from = deck) => {
+    const t = today(from);
     const misses = loadMisses(deck.id);
     const edits = loadEdits(deck.id);
     const row = (id: string): Row => {
-      const i = deck.cards.findIndex((c) => c.id === id);
-      return { id, n: i + 1, text: plain(deck.cards[i].quiz?.prompt ?? deck.cards[i].front), times: misses[id]?.n };
+      const i = from.cards.findIndex((c) => c.id === id);
+      return { id, n: i + 1, text: plain(from.cards[i].quiz?.prompt ?? from.cards[i].front), times: misses[id]?.n };
     };
     return {
       ...t,
@@ -40,10 +46,14 @@ export default function DeckPage({ deck, onBack, onOpen, onRename }: { deck: Dec
       worst: mostMissed(misses, t.ids, 10).map(row),
       flagged: t.ids.filter((id) => edits[id]?.flag).map(row),
     };
-  });
+  };
+  const [saved, setSaved] = useState(() => read());
   const { counts, total, more, parts, missedNow, worst, flagged } = saved;
-  const pct = (n: number) => Math.round((n / last) * 100);
-  const session = Math.min(total, Math.max(0, Math.floor(Number(choice === "custom" ? size : choice)) || 0)) || total;
+  const pct = (n: number) => Math.round((n / Math.max(1, last)) * 100);
+  const presets = [10, 20, 30, 50, 100].filter((n) => n < total);
+  // A remembered preset can be larger than what this deck has waiting; that means all of it.
+  const picked = choice === "custom" || presets.includes(Number(choice)) ? choice : "all";
+  const session = Math.min(total, Math.max(0, Math.floor(Number(picked === "custom" ? size : picked)) || 0)) || total;
   const start = () => onOpen(session < total ? `mode=study&n=${session}` : "mode=study");
 
   return (
@@ -57,15 +67,24 @@ export default function DeckPage({ deck, onBack, onOpen, onRename }: { deck: Dec
         <div className="study-title">
           <h1>{deck.name}</h1>
         </div>
+        <button className="icon-btn head-end" onClick={() => onOpen("mode=browse")} aria-label="Search cards">
+          <svg viewBox="0 0 20 20" aria-hidden="true">
+            <circle cx="9" cy="9" r="5.5" />
+            <path d="M13.2 13.2L17 17" />
+          </svg>
+        </button>
         <button
-          className="btn btn-shell head-end"
+          className="icon-btn"
+          aria-label="Rename deck"
           aria-haspopup="dialog"
           onClick={() => {
             setName(deck.name);
             setRenaming(true);
           }}
         >
-          Rename
+          <svg viewBox="0 0 20 20" aria-hidden="true">
+            <path d="M4 16l.8-3.4 8.6-8.6 2.6 2.6-8.6 8.6zM11.6 5.8l2.6 2.6" />
+          </svg>
         </button>
       </header>
 
@@ -98,22 +117,20 @@ export default function DeckPage({ deck, onBack, onOpen, onRename }: { deck: Dec
                   <div className="dp-size">
                     <label className="row">
                       <span className="row-text">Cards this session</span>
-                      <select value={choice} onChange={(e) => setChoice(e.target.value)}>
+                      <select value={picked} onChange={(e) => pickSession({ choice: e.target.value, size })}>
                         <option value="all">All</option>
-                        {[10, 20, 30, 50, 100]
-                          .filter((n) => n < total)
-                          .map((n) => (
-                            <option key={n} value={n}>
-                              {n}
-                            </option>
-                          ))}
+                        {presets.map((n) => (
+                          <option key={n} value={n}>
+                            {n}
+                          </option>
+                        ))}
                         <option value="custom">Custom</option>
                       </select>
                     </label>
-                    {choice === "custom" && (
+                    {picked === "custom" && (
                       <label className="row">
                         <span className="row-text">How many</span>
-                        <input type="number" inputMode="numeric" min={1} max={total} placeholder={String(total)} autoFocus value={size} onChange={(e) => setSize(e.target.value)} onKeyDown={(e) => e.key === "Enter" && start()} />
+                        <input type="number" inputMode="numeric" min={1} max={total} placeholder={String(total)} value={size} onChange={(e) => pickSession({ choice, size: e.target.value })} onKeyDown={(e) => e.key === "Enter" && start()} />
                       </label>
                     )}
                   </div>
@@ -133,7 +150,7 @@ export default function DeckPage({ deck, onBack, onOpen, onRename }: { deck: Dec
                 Study {more} more new {more === 1 ? "card" : "cards"}
               </button>
             ) : (
-              <p className="deck-status">Nothing due today. Come back tomorrow.</p>
+              <p className="deck-status">{last ? "Nothing due today. Come back tomorrow." : "No cards yet. Write the first one."}</p>
             )}
             {saved.unseen > counts.fresh && (
               <button
@@ -146,6 +163,9 @@ export default function DeckPage({ deck, onBack, onOpen, onRename }: { deck: Dec
                 Study all {saved.unseen} new cards
               </button>
             )}
+            <button className={last ? "btn btn-line" : "btn btn-ink"} aria-haspopup="dialog" onClick={() => setAdding(true)}>
+              Add a card
+            </button>
           </div>
         </section>
 
@@ -173,10 +193,20 @@ export default function DeckPage({ deck, onBack, onOpen, onRename }: { deck: Dec
                 </div>
               ))}
             </dl>
+            {last > 0 && (
+              <button className="btn btn-line" onClick={() => onOpen("mode=browse")}>
+                Browse all {last} cards
+              </button>
+            )}
           </div>
           <div className="lot">
             <span>{pct(last - parts.fresh)}% started</span>
             <span>{pct(parts.known)}% known well</span>
+            {parts.fresh < last && (
+              <button className="link" aria-haspopup="dialog" onClick={() => setResetting(true)}>
+                Reset
+              </button>
+            )}
           </div>
         </section>
 
@@ -227,6 +257,36 @@ export default function DeckPage({ deck, onBack, onOpen, onRename }: { deck: Dec
           </section>
         )}
       </div>
+      <Dialog open={adding} onClose={() => setAdding(false)} label="New card" keep>
+        <CardForm onSave={async (card) => setSaved(read(await onCards([...deck.cards, card])))} onClose={() => setAdding(false)} />
+      </Dialog>
+      <Dialog open={resetting} onClose={() => setResetting(false)} label="Reset progress">
+        <section className="label">
+          <div className="band band-ink">
+            <h2 className="band-state">Reset progress</h2>
+          </div>
+          <div className="dialog-body">
+            <p>
+              Start <b>{deck.name}</b> over? Every card goes back to new and the missed list is cleared. Your flags, notes and answer fixes stay. This cannot be undone.
+            </p>
+            <div className="dialog-actions">
+              <button
+                className="btn btn-danger"
+                onClick={() => {
+                  resetProgress(deck.id);
+                  setSaved(read());
+                  setResetting(false);
+                }}
+              >
+                Reset
+              </button>
+              <button className="btn btn-line" data-focus onClick={() => setResetting(false)}>
+                Keep
+              </button>
+            </div>
+          </div>
+        </section>
+      </Dialog>
       <Dialog open={renaming} onClose={() => setRenaming(false)} label="Rename deck">
         <section className="label">
           <div className="band band-ink">

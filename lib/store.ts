@@ -26,8 +26,14 @@ export const saveDeck = (deck: Deck) => tx("readwrite", (s) => s.put(deck));
 
 export async function deleteDeck(id: string) {
   await tx("readwrite", (s) => s.delete(id));
+  resetProgress(id);
+  localStorage.removeItem(`edits:${id}`);
+}
+
+/** Forget how one deck has been studied: its schedule, its misses and today's counts. Notes, flags and edits stay. */
+export function resetProgress(id: string) {
   for (const key of Object.keys(localStorage)) {
-    if ([`progress:${id}`, `misses:${id}`, `edits:${id}`].includes(key) || key.startsWith(`new:${id}:`)) localStorage.removeItem(key);
+    if ([`progress:${id}`, `misses:${id}`].includes(key) || key.startsWith(`new:${id}:`)) localStorage.removeItem(key);
   }
 }
 
@@ -39,20 +45,29 @@ export async function syncBuiltIn(have: Deck[]): Promise<Deck[]> {
     if (out.some((d) => d.id === m.id && d.version === m.version)) continue;
     const res = await fetch(`/decks/${m.file}`);
     if (!res.ok) throw new Error(`Could not load the ${m.name} deck.`);
-    const old = have.find((d) => d.id === m.id);
-    // A name the user gave the deck survives a new version of its cards.
-    const deck = { ...(await readApkg(await res.arrayBuffer(), m.id, true, m.name)), name: old?.renamed ? old.name : m.name, renamed: old?.renamed, version: m.version };
+    const fresh = await readApkg(await res.arrayBuffer(), m.id, true, m.name);
+    // Read again after the download: the user may have added a card meanwhile.
+    const old = (await listDecks()).find((d) => d.id === m.id);
+    // A name the user gave the deck, and cards they wrote in it, survive a new version of its cards.
+    const deck = { ...fresh, cards: [...fresh.cards, ...(old?.cards.filter((c) => c.own) ?? [])], name: old?.renamed ? old.name : m.name, renamed: old?.renamed, version: m.version };
     await saveDeck(deck);
     out.splice(0, out.length, ...out.filter((d) => d.id !== m.id), deck);
   }
   for (const gone of have.filter((d) => !out.includes(d) && !out.some((o) => o.id === d.id))) await deleteDeck(gone.id);
-  return out.sort((a, b) => Number(b.builtIn) - Number(a.builtIn) || a.name.localeCompare(b.name));
+  return (await listDecks()).sort((a, b) => Number(b.builtIn) - Number(a.builtIn) || a.name.localeCompare(b.name));
 }
 
 export async function renameDeck(deck: Deck, name: string): Promise<Deck> {
   const next = { ...deck, name, renamed: true };
   await saveDeck(next);
   return next;
+}
+
+/** An empty deck to write cards in. */
+export async function createDeck(name: string): Promise<Deck> {
+  const deck: Deck = { id: `up-${Date.now()}`, name, cards: [], builtIn: false };
+  await saveDeck(deck);
+  return deck;
 }
 
 export async function importFile(file: File): Promise<Deck> {
@@ -80,12 +95,15 @@ export const loadEdits = (deckId: string) => read<Edits>(`edits:${deckId}`, {});
 export const saveEdits = (deckId: string, e: Edits) => write(`edits:${deckId}`, e);
 
 // New cards are capped per day so a 458-card deck does not arrive all at once.
-export type Settings = { newPerDay: number; shuffleNew: boolean; shuffleOptions: boolean };
+export type Settings = { newPerDay: number; shuffleNew: boolean; shuffleOptions: boolean; textSize: "s" | "m" | "l" };
 /** newPerDay at or above this means no daily limit, which is the default: every card is ready to study. */
 export const NO_LIMIT = 9999;
-export const DEFAULT_SETTINGS: Settings = { newPerDay: NO_LIMIT, shuffleNew: false, shuffleOptions: false };
+export const DEFAULT_SETTINGS: Settings = { newPerDay: NO_LIMIT, shuffleNew: false, shuffleOptions: false, textSize: "m" };
 export const loadSettings = () => read<Settings>("settings", DEFAULT_SETTINGS);
 export const saveSettings = (s: Settings) => write("settings", s);
+/** The last "cards this session" choice on a deck page, so it does not have to be picked again. */
+export const loadSession = () => read("session", { choice: "all", size: "" });
+export const saveSession = (v: { choice: string; size: string }) => write("session", v);
 const dayKey = (deckId: string) => `new:${deckId}:${new Date().toDateString()}`;
 /** New cards started today, and the extra allowance the user asked for today. */
 export const newToday = (deckId: string) => read(dayKey(deckId), { seen: 0, extra: 0 });

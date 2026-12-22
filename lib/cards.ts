@@ -8,6 +8,9 @@ export type Edit = { flag?: boolean; note?: string; answers?: string[] };
 export type Edits = Record<string, Edit>;
 export type Misses = Record<string, { n: number; last: number }>;
 
+/** True when every word of the query is somewhere in the (lowercase) text, in any order. An empty query matches all. */
+export const matches = (text: string, query: string) => query.trim().toLowerCase().split(/\s+/).every((word) => text.includes(word));
+
 export const plain = (html: string) =>
   html
     .replace(/<img[^>]*>/g, " [image] ")
@@ -77,4 +80,16 @@ export function shuffled<T>(list: T[], rand: () => number = Math.random): T[] {
     .map((v) => ({ v, r: rand() }))
     .sort((a, b) => a.r - b.r)
     .map((x) => x.v);
+}
+
+const asHtml = (text: string) => text.trim().replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/\n/g, "<br>");
+/** A card from typed text. With wrong choices it is multiple choice, the answer landing at a random letter; without, a flip card. */
+export function ownCard(typed: NonNullable<Card["own"]>, id = `own-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`, random = Math.random): Card {
+  const [q, a] = [typed.q.trim(), typed.a.trim()];
+  const others = [...new Set(typed.others.map((o) => o.trim()))].filter((o) => o && o !== a).slice(0, 7);
+  const card: Card = { id, front: asHtml(q), back: asHtml(a), own: { q, a, others } };
+  if (!others.length) return card;
+  const at = Math.floor(random() * (others.length + 1));
+  const options = [...others.slice(0, at), a, ...others.slice(at)].map((text, i) => ({ key: String.fromCharCode(65 + i), html: asHtml(text) }));
+  return { ...card, quiz: { prompt: card.front, options, answers: [options[at].key], extra: "", source: "Your card" } };
 }

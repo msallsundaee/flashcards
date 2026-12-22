@@ -1,17 +1,22 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import "./swipe.css";
+import { useEffect, useRef, useState, type CSSProperties, type PointerEvent } from "react";
 import type { Card, Deck } from "@/lib/apkg";
 import { addMiss, optionOrder, present, shuffled, type Edit } from "@/lib/cards";
 import { RATINGS, intervalLabel, nextState, pickNext, type CardState, type Rating } from "@/lib/srs";
 import { loadEdits, loadMisses, loadProgress, loadSettings, newToday, saveEdits, saveMisses, saveNewToday, saveProgress, studyAllToday, allowMore } from "@/lib/store";
+import { swipeOutcome } from "@/lib/swipe";
 import { CardTools, Dialog, Editor, Face, dense, typing, type Band } from "./card";
 
 type Kind = "new" | "learning" | "review";
 const KIND_LABEL: Record<Kind, string> = { new: "New", learning: "Learning", review: "Review" };
 const RATING_LABEL: Record<Rating, string> = { again: "Again", hard: "Hard", good: "Good", easy: "Easy" };
+/** localStorage key counting the answers that showed the swipe hint; at HINT_TIMES it stops. */
+const HINT = "swipe-hint";
+const HINT_TIMES = 3;
 const kindOf = (s: CardState | undefined): Kind => (!s ? "new" : s.ivl === 0 ? "learning" : "review");
-const bandOf = (s: CardState | undefined): Band => ({ tone: kindOf(s), label: KIND_LABEL[kindOf(s)] });
+export const bandOf = (s: CardState | undefined): Band => ({ tone: kindOf(s), label: KIND_LABEL[kindOf(s)] });
 
 export default function Study({ deck, limit, onExit }: { deck: Deck; limit?: number; onExit: () => void }) {
   const [settings] = useState(loadSettings);
@@ -28,7 +33,7 @@ export default function Study({ deck, limit, onExit }: { deck: Deck; limit?: num
   // The state before the last rating, so one rating can be taken back.
   const [undo, setUndo] = useState<typeof session | null>(null);
   const [edits, setEdits] = useState(() => loadEdits(deck.id));
-  const [leaving, setLeaving] = useState<{ card: Card; band: Band; n: number; order: string[]; picked: string | null } | null>(null);
+  const [leaving, setLeaving] = useState<{ card: Card; band: Band; n: number; order: string[]; picked: string | null; dx?: number } | null>(null);
   const { progress, done, counts, misses } = session;
   const index = deck.cards.findIndex((c) => c.id === session.id);
   const card = deck.cards[index];
@@ -45,7 +50,7 @@ export default function Study({ deck, limit, onExit }: { deck: Deck; limit?: num
     saveMisses(deck.id, s.misses);
   }
 
-  function rate(rating: Rating, picked: string | null, wrongPick: boolean, order: string[]) {
+  function rate(rating: Rating, picked: string | null, wrongPick: boolean, order: string[], dx?: number) {
     if (!card) return;
     const now = Date.now();
     // Past midnight the new-card count starts again, instead of carrying yesterday's into today.
@@ -63,7 +68,7 @@ export default function Study({ deck, limit, onExit }: { deck: Deck; limit?: num
     };
     persist(next);
     setUndo(session);
-    setLeaving({ card, band: bandOf(state), n: index + 1, order, picked });
+    setLeaving({ card, band: bandOf(state), n: index + 1, order, picked, dx });
     setSession(next);
   }
 
@@ -191,7 +196,14 @@ export default function Study({ deck, limit, onExit }: { deck: Deck; limit?: num
           </section>
         )}
         {leaving && (
-          <div key={done} className="leaving" aria-hidden="true" onAnimationEnd={() => setLeaving(null)}>
+          <div
+            key={done}
+            className="leaving"
+            aria-hidden="true"
+            data-out={leaving.dx === undefined ? undefined : leaving.dx > 0 ? "good" : "again"}
+            style={{ "--dx": leaving.dx } as CSSProperties}
+            onAnimationEnd={() => setLeaving(null)}
+          >
             <Face
               card={leaving.card}
               quiz={leaving.card.quiz && present(leaving.card.quiz, edits[leaving.card.id], leaving.order)}
@@ -220,7 +232,7 @@ function CardView(props: {
   edit: Edit | undefined;
   shuffle: boolean;
   last: boolean;
-  onRate: (r: Rating, picked: string | null, wrongPick: boolean, order: string[]) => void;
+  onRate: (r: Rating, picked: string | null, wrongPick: boolean, order: string[], dx?: number) => void;
   onEdit: (e: Edit) => void;
 }) {
   const { card, state, edit, onRate, onEdit } = props;
@@ -234,11 +246,73 @@ function CardView(props: {
   const [labels, setLabels] = useState<Record<Rating, string> | null>(null);
   const wrongPick = !!quiz && picked !== null && !quiz.answers.includes(picked);
 
+  const [hint, setHint] = useState(false);
+  const swipe = useRef<{ id: number; x: number; y: number; on: boolean; lastX: number; lastT: number; v: number } | null>(null);
+
   function reveal(pick: string | null) {
     const now = Date.now();
+    const hinted = Number(localStorage.getItem(HINT)) || 0;
+    if (hinted < HINT_TIMES && matchMedia("(pointer: coarse)").matches) {
+      setHint(true);
+      localStorage.setItem(HINT, String(hinted + 1));
+    }
     setLabels(Object.fromEntries(RATINGS.map((r) => [r, intervalLabel(state, r, now)])) as Record<Rating, string>);
     if (pick) setPicked(pick);
     else setShown(true);
+  }
+
+  // The drag is written straight to the DOM: a render per move would rebuild the card's HTML under the finger.
+  function swipeStart(e: PointerEvent<HTMLElement>) {
+    // The first 24px belong to the phone's own back gesture. Answered options no longer do anything, so a swipe may start on one.
+    if (!revealed || !e.isPrimary || e.pointerType === "mouse" || e.clientX < 24) return;
+    if ((e.target as Element).closest('a, input, button:not([aria-disabled="true"])')) return;
+    swipe.current = { id: e.pointerId, x: e.clientX, y: e.clientY, on: false, lastX: e.clientX, lastT: e.timeStamp, v: 0 };
+  }
+
+  function swipeMove(e: PointerEvent<HTMLElement>) {
+    const s = swipe.current;
+    if (!s || e.pointerId !== s.id) return;
+    const sheet = e.currentTarget;
+    if (!s.on) {
+      const across = Math.abs(e.clientX - s.x);
+      const down = Math.abs(e.clientY - s.y);
+      if (Math.max(across, down) < 10) return;
+      if (across < down * 1.5) {
+        swipe.current = null;
+        return;
+      }
+      s.on = true;
+      s.x = e.clientX;
+      sheet.setPointerCapture(e.pointerId);
+      sheet.dataset.drag = "";
+    }
+    s.v = 0.4 * s.v + (0.6 * (e.clientX - s.lastX)) / Math.max(1, e.timeStamp - s.lastT);
+    s.lastX = e.clientX;
+    s.lastT = e.timeStamp;
+    const dx = e.clientX - s.x;
+    sheet.style.setProperty("--dx", String(dx));
+    const out = swipeOutcome(dx, 0, sheet.offsetWidth);
+    if (out) sheet.dataset.out = out;
+    else delete sheet.dataset.out;
+  }
+
+  function swipeEnd(e: PointerEvent<HTMLElement>) {
+    const s = swipe.current;
+    if (!s || e.pointerId !== s.id) return;
+    swipe.current = null;
+    if (!s.on) return;
+    const sheet = e.currentTarget;
+    const dx = s.lastX - s.x;
+    // A finger that stopped before lifting is not flicking.
+    const out = e.type === "pointerup" ? swipeOutcome(dx, e.timeStamp - s.lastT > 80 ? 0 : s.v, sheet.offsetWidth) : null;
+    if (out) {
+      localStorage.setItem(HINT, String(HINT_TIMES));
+      onRate(out, picked, wrongPick, order, dx);
+      return;
+    }
+    delete sheet.dataset.drag;
+    delete sheet.dataset.out;
+    sheet.style.removeProperty("--dx");
   }
 
   useEffect(() => {
@@ -260,7 +334,15 @@ function CardView(props: {
 
   return (
     <>
-      <div className="sheet" data-last={props.last || undefined}>
+      <div
+        className="sheet"
+        data-last={props.last || undefined}
+        data-swipe={revealed || undefined}
+        onPointerDown={swipeStart}
+        onPointerMove={swipeMove}
+        onPointerUp={swipeEnd}
+        onPointerCancel={swipeEnd}
+      >
         <Face
           card={card}
           quiz={quiz}
@@ -279,6 +361,7 @@ function CardView(props: {
         {revealed && quiz ? (wrongPick ? `Not quite. The answer is ${quiz.answers.join(" or ").toUpperCase()}.` : "Correct.") : ""}
       </p>
       <div className="dock">
+        {hint && <p className="swipe-hint">Swipe right for Good, left for Again.</p>}
         {revealed && labels ? (
           <div className="ratings">
             {RATINGS.map((r, i) => (

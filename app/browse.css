@@ -1,0 +1,91 @@
+/* Browse: the whole deck as one long label, with the search field in the sticky bar. */
+
+.browse-head {
+  flex-wrap: wrap;
+}
+.browse-head .study-title {
+  /* The back button and the title share the first line; the field takes the second. */
+  flex: 1 1 calc(100% - 60px);
+}
+.browse-head input {
+  flex: 1 1 100%;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--shell-fill);
+  color: var(--shell-text);
+  font: inherit;
+  /* Under 16px, iOS zooms the page when the field gets focus. */
+  font-size: 1rem;
+  appearance: none;
+}
+.browse-head input::placeholder {
+  color: var(--shell-text-2);
+  opacity: 1;
+}
+.browse-list {
+  margin-top: 8px;
+}
+.browse-list ol {
+  list-style: none;
+}
+.browse-list li {
+  /* Hundreds of rows: only those near the screen are laid out. */
+  content-visibility: auto;
+  contain-intrinsic-size: auto 62px;
+}
+.browse-list li + li {
+  border-top: 1px solid var(--rule);
+}
+.browse-list button {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 12px;
+  width: 100%;
+  min-height: 52px;
+  padding: 12px 20px;
+  color: var(--ink);
+  text-align: left;
+}
+.browse-list button:focus-visible {
+  outline-offset: -3px;
+}
+.browse-list b {
+  font-size: 1.0625rem;
+  font-weight: 800;
+}
+.browse-state {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--ink-2);
+}
+.browse-state[data-state="learning"] {
+  color: var(--learning);
+}
+.browse-state[data-state="review"] {
+  color: var(--review);
+}
+.browse-none {
+  margin-top: 32px;
+  color: var(--shell-text-2);
+  text-wrap: pretty;
+}
+.browse-card > .card {
+  min-height: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+.browse-card {
+  outline: none;
+}
+.browse-card > .btn {
+  width: calc(100% - 40px);
+  margin: 4px 20px 20px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .browse-list button:hover {
+    background: var(--label-2);
+  }
+}

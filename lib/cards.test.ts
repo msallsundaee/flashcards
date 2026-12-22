@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { addMiss, breakdown, isPositional, missedToday, mostMissed, optionOrder, plain, present, type Quiz } from "./cards.ts";
+import { addMiss, breakdown, isPositional, matches, missedToday, mostMissed, optionOrder, ownCard, plain, present, type Quiz } from "./cards.ts";
 
 const opts = (...texts: string[]) => texts.map((html, i) => ({ key: String.fromCharCode(97 + i), html }));
 const quiz = (answers: string[], ...texts: string[]): Quiz => ({ prompt: "q", options: opts(...texts), answers, extra: "", source: "" });
@@ -54,4 +54,21 @@ test("in the deck's own order the deck's letters are kept, even when one is miss
   assert.deepEqual(shown.options.map((o) => o.key), ["b", "c", "d"]);
   assert.deepEqual(shown.answers, ["c"]);
   assert.deepEqual(present(q, { answers: ["a"] }, ["b", "c", "d"]).answers, ["c"]); // a fix naming a missing option is ignored
+});
+
+test("search needs every word, in any order and any case; an empty search finds everything", () => {
+  const text = "volumetric pipet, two etched bands";
+  assert.ok(matches(text, "Bands  PIPET"));
+  assert.ok(matches(text, "   "));
+  assert.ok(!matches(text, "pipet mohr"));
+});
+
+test("a typed card is a flip card, or multiple choice once it has wrong choices", () => {
+  const flip = ownCard({ q: " pH < 7? ", a: "Acid\n& sour", others: ["", " "] }, "x");
+  assert.equal(flip.front, "pH &lt; 7?");
+  assert.equal(flip.back, "Acid<br>&amp; sour");
+  assert.equal(flip.quiz, undefined);
+  const mc = ownCard({ q: "q", a: "right", others: ["w1", "right", "w1", "w2"] }, "x", () => 0.5);
+  assert.deepEqual(mc.quiz?.options.map((o) => o.html), ["w1", "right", "w2"]);
+  assert.deepEqual(mc.quiz?.answers, [mc.quiz?.options[1].key]);
 });

@@ -783,6 +783,13 @@ label.row {
 .card-body {
   padding: 20px 20px 22px;
 }
+/* The "Card text" setting: question, options and answer grow or shrink together. */
+[data-text="s"] .card-body {
+  zoom: 0.9;
+}
+[data-text="l"] .card-body {
+  zoom: 1.18;
+}
 .prompt {
   font-size: 1.1875rem;
   font-weight: 600;

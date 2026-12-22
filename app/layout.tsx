@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { ThemeProvider } from "next-themes";
 import { Mark } from "./logo";
+import Offline from "./offline";
 import "./globals.css";
 import "./splash.css";
 
@@ -49,6 +50,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           {/* Own stacking context, so Base UI's portaled pop-ups always sit above the page. */}
           <div className="root">{children}</div>
         </ThemeProvider>
+        <Offline />
       </body>
     </html>
   );

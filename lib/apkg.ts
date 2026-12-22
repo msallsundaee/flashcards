@@ -8,6 +8,8 @@ export type Card = {
   back: string;
   /** Present when the card is multiple choice in this app's own format: tap-to-answer is possible. */
   quiz?: { prompt: string; options: Option[]; answers: string[]; /** Worked solution or note shown after answering. */ extra: string; source: string };
+  /** What the user typed, on a card written in the app; front, back and quiz are built from it. */
+  own?: { q: string; a: string; others: string[] };
 };
 export type Deck = { id: string; name: string; cards: Card[]; builtIn: boolean; version?: number; renamed?: boolean };
 

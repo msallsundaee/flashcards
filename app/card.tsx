@@ -105,10 +105,10 @@ export function CardTools({ edit, onFlag, onEdit }: { edit: Edit | undefined; on
 
 /** Inline editor: correct the answer of a multiple-choice card and keep a note on any card. */
 /** A pop-up over the page. Base UI's modal dialog brings Escape, outside-press dismissal, the focus trap, scroll lock and focus return. */
-export function Dialog({ open, onClose, label, children }: { open: boolean; onClose: () => void; label: string; children: ReactNode }) {
+export function Dialog({ open, onClose, label, keep, children }: { open: boolean; onClose: () => void; label: string; /** Holds typed text: a stray tap outside must not close it. */ keep?: boolean; children: ReactNode }) {
   const popup = useRef<HTMLDivElement>(null);
   return (
-    <BaseDialog.Root open={open} onOpenChange={(next) => !next && onClose()}>
+    <BaseDialog.Root open={open} disablePointerDismissal={keep} onOpenChange={(next) => !next && onClose()}>
       {/* The portal mounts on open and unmounts after the exit transition, so the content's state resets each time. */}
       <BaseDialog.Portal>
         <BaseDialog.Backdrop className="dialog-backdrop" />

@@ -3,7 +3,8 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import type { Deck } from "@/lib/apkg";
 import { breakdown } from "@/lib/cards";
-import { deleteDeck, importFile, listDecks, loadSettings, renameDeck, allowMore, saveSettings, syncBuiltIn, today, NO_LIMIT, type Settings } from "@/lib/store";
+import { createDeck, deleteDeck, importFile, listDecks, loadSettings, renameDeck, saveDeck, allowMore, saveSettings, syncBuiltIn, today, NO_LIMIT, type Settings } from "@/lib/store";
+import Browse from "./browse";
 import DeckPage from "./deck";
 import Drill from "./drill";
 import Study from "./study";
@@ -44,6 +45,8 @@ export default function App() {
   const [reading, setReading] = useState<string | null>(null);
   const [settings, setSettings] = useState<Settings | null>(null);
   const [showSettings, setShowSettings] = useState(false);
+  const [addingDeck, setAddingDeck] = useState(false);
+  const [deckName, setDeckName] = useState("");
   const { theme, setTheme, resolvedTheme } = useTheme();
   // The browser bar takes the shell colour of the theme actually showing, not the device's.
   useEffect(() => {
@@ -55,6 +58,10 @@ export default function App() {
     const t = setTimeout(() => document.documentElement.setAttribute("data-ready", ""), Math.max(0, 1700 - performance.now()));
     return () => clearTimeout(t);
   }, [decks, error]);
+  const textSize = settings?.textSize;
+  useEffect(() => {
+    if (textSize) document.documentElement.dataset.text = textSize;
+  }, [textSize]);
   const search = useSyncExternalStore(subscribe, readSearch, () => "");
   const fileInput = useRef<HTMLInputElement>(null);
 
@@ -101,7 +108,14 @@ export default function App() {
   if (open) {
     const home = `deck=${encodeURIComponent(open.id)}`;
     const mode = params.get("mode");
+    const saveCards = async (cards: Deck["cards"]) => {
+      const next = { ...open, cards };
+      await saveDeck(next);
+      setDecks((d) => d?.map((x) => (x.id === next.id ? next : x)) ?? null);
+      return next;
+    };
     if (mode === "study") return <Study key={open.id} deck={open} limit={Math.floor(Number(params.get("n"))) || undefined} onExit={() => leave(home)} />;
+    if (mode === "browse") return <Browse key={open.id} deck={open} onCards={saveCards} onExit={() => leave(home)} />;
     if (mode === "review") return <Drill key={search} deck={open} params={params} onExit={() => leave(home)} />;
     return (
       <DeckPage
@@ -109,6 +123,7 @@ export default function App() {
         deck={open}
         onBack={() => leave("")}
         onOpen={(query) => go(`${home}&${query}`)}
+        onCards={saveCards}
         onRename={async (name) => {
           const next = await renameDeck(open, name);
           setDecks((d) => d?.map((x) => (x.id === next.id ? next : x)) ?? null);
@@ -135,7 +150,7 @@ export default function App() {
       <header className="shelf-head">
         <h1>Decks</h1>
         <div className="shelf-tools">
-          <button className="btn btn-shell" onClick={() => fileInput.current?.click()} disabled={!!reading}>
+          <button className="btn btn-shell" aria-haspopup="dialog" onClick={() => setAddingDeck(true)} disabled={!!reading || !decks}>
             <svg viewBox="0 0 20 20" aria-hidden="true">
               <path d="M10 4v12M4 10h12" />
             </svg>
@@ -144,6 +159,50 @@ export default function App() {
         </div>
         <input ref={fileInput} type="file" accept=".apkg" hidden onChange={(e) => upload(e.target.files?.[0])} />
       </header>
+
+      <Dialog open={addingDeck} onClose={() => setAddingDeck(false)} label="Add deck">
+        <section className="label">
+          <div className="band band-ink">
+            <h2 className="band-state">Add deck</h2>
+          </div>
+          <form
+            className="dialog-body"
+            onSubmit={async (e) => {
+              e.preventDefault();
+              if (!deckName.trim()) return;
+              setAddingDeck(false);
+              try {
+                const deck = await createDeck(deckName.trim());
+                setDecks((d) => [...(d ?? []), deck]);
+                setDeckName("");
+                go(`deck=${encodeURIComponent(deck.id)}`);
+              } catch {
+                setError("The deck could not be created. This device may be out of space.");
+              }
+            }}
+          >
+            <label className="field">
+              New deck name
+              <input type="text" value={deckName} maxLength={60} data-focus onChange={(e) => setDeckName(e.target.value)} />
+            </label>
+            <div className="dialog-actions">
+              <button className="btn btn-ink" type="submit" disabled={!deckName.trim()}>
+                Create
+              </button>
+              <button
+                className="btn btn-line"
+                type="button"
+                onClick={() => {
+                  fileInput.current?.click();
+                  setAddingDeck(false);
+                }}
+              >
+                Import .apkg
+              </button>
+            </div>
+          </form>
+        </section>
+      </Dialog>
 
       {error && (
         <p className="notice" role="alert">
@@ -171,6 +230,20 @@ export default function App() {
                   </Toggle>
                   <Toggle className="seg-item" value="dark">
                     Dark
+                  </Toggle>
+                </ToggleGroup>
+              </div>
+              <div className="row">
+                <span className="row-text">Card text</span>
+                <ToggleGroup className="seg" aria-label="Card text size" value={[settings.textSize]} onValueChange={(v) => v[0] && change({ textSize: v[0] as Settings["textSize"] })}>
+                  <Toggle className="seg-item" value="s">
+                    Small
+                  </Toggle>
+                  <Toggle className="seg-item" value="m">
+                    Normal
+                  </Toggle>
+                  <Toggle className="seg-item" value="l">
+                    Large
                   </Toggle>
                 </ToggleGroup>
               </div>
@@ -252,7 +325,7 @@ export default function App() {
         )}
       </ul>
 
-      <p className="shelf-note">Add any Anki deck saved as a .apkg file. Decks and progress stay on this device.</p>
+      <p className="shelf-note">Write your own deck, or import an Anki .apkg file. Decks and progress stay on this device.</p>
     </main>
   );
 }
@@ -314,7 +387,7 @@ function DeckLabel({ deck, index, settings, onOpen, onDelete }: { deck: Deck; in
               Study {more} more new {more === 1 ? "card" : "cards"}
             </button>
           ) : (
-            <p className="deck-status">Nothing due today. Come back tomorrow.</p>
+            <p className="deck-status">{deck.cards.length ? "Nothing due today. Come back tomorrow." : "No cards yet. Open the deck to write some."}</p>
           )}
           <button className="btn btn-line" onClick={() => onOpen("")}>
             See progress
