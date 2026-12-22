@@ -8,6 +8,7 @@ import { RATINGS, intervalLabel, nextState, pickNext, type CardState, type Ratin
 import { loadEdits, loadMisses, loadProgress, loadSettings, newToday, saveEdits, saveMisses, saveNewToday, saveProgress, studyAllToday, allowMore } from "@/lib/store";
 import { swipeOutcome } from "@/lib/swipe";
 import { CardTools, Dialog, Editor, Face, dense, typing, type Band } from "./card";
+import { Finish } from "./finish";
 
 type Kind = "new" | "learning" | "review";
 const KIND_LABEL: Record<Kind, string> = { new: "New", learning: "Learning", review: "Review" };
@@ -28,7 +29,7 @@ export default function Study({ deck, limit, onExit }: { deck: Deck; limit?: num
   const [session, setSession] = useState(() => {
     const progress = loadProgress(deck.id);
     const day = newToday(deck.id);
-    return { progress, day, date: new Date().toDateString(), done: 0, misses: loadMisses(deck.id), ...pickNext(ids, progress, Date.now(), allowance(day)) };
+    return { progress, day, date: new Date().toDateString(), done: 0, tally: { again: 0, hard: 0, good: 0, easy: 0 }, misses: loadMisses(deck.id), ...pickNext(ids, progress, Date.now(), allowance(day)) };
   });
   // The state before the last rating, so one rating can be taken back.
   const [undo, setUndo] = useState<typeof session | null>(null);
@@ -63,6 +64,7 @@ export default function Study({ deck, limit, onExit }: { deck: Deck; limit?: num
       day: nextDay,
       date,
       done: done + 1,
+      tally: { ...session.tally, [rating]: session.tally[rating] + 1 },
       misses: wrongPick || rating === "again" ? addMiss(misses, card.id, now) : misses,
       ...pickNext(ids, nextProgress, now, allowance(nextDay)),
     };
@@ -159,41 +161,37 @@ export default function Study({ deck, limit, onExit }: { deck: Deck; limit?: num
             onEdit={(e) => setEdit(card.id, e)}
           />
         ) : (
-          <section className="label card">
-            <div className="band band-ink">
-              <h2 className="band-state">{capped ? "Session done" : "Done for today"}</h2>
-            </div>
-            <div className="card-body done">
-              <p className="prompt">
-                {done > 0 ? `You went through ${done} ${done === 1 ? "card" : "cards"}.` : "Nothing is due in this deck right now."}{" "}
-                {capped ? `${waiting} more ${waiting === 1 ? "is" : "are"} waiting whenever you want ${waiting === 1 ? "it" : "them"}.` : "The rest come back when they are due."}
-              </p>
-              <div className="done-actions">
-                {capped && (
-                  <button className="btn btn-ink" onClick={() => setCap(undefined)}>
-                    Keep going
-                  </button>
-                )}
-                {!capped && more > 0 && (
-                  <button className="btn btn-ink" onClick={studyMore}>
-                    Study {more} more new {more === 1 ? "card" : "cards"}
-                  </button>
-                )}
-                {!capped && unseen > more && (
-                  <button className="btn btn-line" onClick={studyAll}>
-                    Study all {unseen} new cards
-                  </button>
-                )}
-                <button className="btn btn-line" onClick={onExit}>
-                  Back
-                </button>
-              </div>
-            </div>
-            <div className="lot">
-              <span>{deck.name}</span>
-              <span>{unseen > 0 ? `${unseen} not started` : "Every card started"}</span>
-            </div>
-          </section>
+          <Finish
+            title={capped ? "Session done" : done > 0 ? "Done for today" : "All caught up"}
+            text={`${done > 0 ? `You went through ${done} ${done === 1 ? "card" : "cards"}.` : "Nothing is due in this deck right now."} ${
+              capped ? `${waiting} more ${waiting === 1 ? "is" : "are"} waiting whenever you want ${waiting === 1 ? "it" : "them"}.` : "The rest come back when they are due."
+            }`}
+            layers={[
+              { name: "Easy", tone: "new", n: session.tally.easy },
+              { name: "Good", tone: "review", n: session.tally.good },
+              { name: "Hard", tone: "learning", n: session.tally.hard },
+              { name: "Again", tone: "wrong", n: session.tally.again },
+            ]}
+          >
+            {capped && (
+              <button className="btn btn-label" onClick={() => setCap(undefined)}>
+                Keep going
+              </button>
+            )}
+            {!capped && more > 0 && (
+              <button className="btn btn-label" onClick={studyMore}>
+                Study {more} more new {more === 1 ? "card" : "cards"}
+              </button>
+            )}
+            {!capped && unseen > more && (
+              <button className="btn btn-shell" onClick={studyAll}>
+                Study all {unseen} new cards
+              </button>
+            )}
+            <button className="btn btn-shell" onClick={onExit}>
+              Back
+            </button>
+          </Finish>
         )}
         {leaving && (
           <div

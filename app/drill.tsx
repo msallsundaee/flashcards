@@ -6,6 +6,7 @@ import type { Card, Deck } from "@/lib/apkg";
 import { addMiss, missedToday, mostMissed, optionOrder, present, type Edit } from "@/lib/cards";
 import { loadEdits, loadMisses, loadSettings, saveEdits, saveMisses } from "@/lib/store";
 import { CardTools, Dialog, Editor, Face, dense, typing, type Band } from "./card";
+import { Finish } from "./finish";
 import { AnswerHint } from "./study";
 
 // Going back over missed or flagged cards. It never touches the review schedule; wrong answers still count as misses.
@@ -147,30 +148,23 @@ function ReviewRun({ deck, cards, label, onExit, onAgain }: { deck: Deck; cards:
             onNext={next}
           />
         ) : (
-          <section className="label card">
-            <div className="band band-ink">
-              <h2 className="band-state">Review finished</h2>
-            </div>
-            <div className="card-body done">
-              <p className="drill-score">
-                {right} <small>of {cards.length} right</small>
-              </p>
-              <div className="done-actions">
-                {missed.length > 0 && (
-                  <button className="btn btn-ink" onClick={() => onAgain(missed)}>
-                    Go again with the {missed.length} you missed
-                  </button>
-                )}
-                <button className="btn btn-line" onClick={onExit}>
-                  Back
-                </button>
-              </div>
-            </div>
-            <div className="lot">
-              <span>{deck.name}</span>
-              <span>{label}</span>
-            </div>
-          </section>
+          <Finish
+            title={missed.length ? "Review finished" : "All of them right"}
+            text={`You got ${right} of ${cards.length} right.`}
+            layers={[
+              { name: "Right", tone: "review", n: right },
+              { name: "Missed", tone: "wrong", n: missed.length },
+            ]}
+          >
+            {missed.length > 0 && (
+              <button className="btn btn-label" onClick={() => onAgain(missed)}>
+                Go again with the {missed.length} you missed
+              </button>
+            )}
+            <button className="btn btn-shell" onClick={onExit}>
+              Back
+            </button>
+          </Finish>
         )}
       </div>
     </Shell>
