@@ -3,7 +3,7 @@
 import "./deck.css";
 import { Dialog } from "./card";
 import { CardForm } from "./card-form";
-import { packDeck } from "@/lib/share";
+import { Share } from "./share";
 import { useState } from "react";
 import type { Card, Deck } from "@/lib/apkg";
 import { DECK_COLORS, KNOWN_DAYS, breakdown, missedToday, mostMissed, plain } from "@/lib/cards";
@@ -16,24 +16,6 @@ const PARTS = [
   { key: "reviewing", label: "Reviewing", hint: `comes back in under ${WEEKS} weeks` },
   { key: "known", label: "Known well", hint: `${WEEKS} weeks or more between reviews` },
 ] as const;
-
-/** Hand the deck over as a file: the share sheet on a phone that takes such files, a download everywhere else. */
-async function share(deck: Deck) {
-  const file = new File([packDeck(deck, loadEdits(deck.id))], `${deck.name.replace(/[\\/:*?"<>|]/g, " ").trim() || "deck"}.json`, { type: "application/json" });
-  if (matchMedia("(pointer: coarse)").matches && navigator.canShare?.({ files: [file] })) {
-    try {
-      return await navigator.share({ files: [file], title: deck.name });
-    } catch (e) {
-      // Closing the share sheet is a choice, not a failure.
-      if ((e as Error).name === "AbortError") return;
-    }
-  }
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(file);
-  a.download = file.name;
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(a.href), 60_000);
-}
 
 type Row = { id: string; n: number; text: string; times?: number };
 
@@ -49,6 +31,7 @@ export default function DeckPage({ deck, onBack, onOpen, onEdit, onCards }: { de
   };
   const [resetting, setResetting] = useState(false);
   const [adding, setAdding] = useState(false);
+  const [sharing, setSharing] = useState(false);
   const last = deck.cards.length;
   // Read on mount (the page remounts whenever the user comes back to it) and again after a reset or an added card.
   const read = (from = deck) => {
@@ -189,7 +172,7 @@ export default function DeckPage({ deck, onBack, onOpen, onEdit, onCards }: { de
                 Add a card
               </button>
               {last > 0 && (
-                <button className="btn btn-line" onClick={() => share(deck)}>
+                <button className="btn btn-line" aria-haspopup="dialog" onClick={() => setSharing(true)}>
                   Share
                 </button>
               )}
@@ -287,6 +270,9 @@ export default function DeckPage({ deck, onBack, onOpen, onEdit, onCards }: { de
       </div>
       <Dialog open={adding} onClose={() => setAdding(false)} label="New card" keep>
         <CardForm onSave={async (card) => setSaved(read(await onCards([...deck.cards, card])))} onClose={() => setAdding(false)} />
+      </Dialog>
+      <Dialog open={sharing} onClose={() => setSharing(false)} label="Share deck">
+        <Share deck={deck} onClose={() => setSharing(false)} />
       </Dialog>
       <Dialog open={resetting} onClose={() => setResetting(false)} label="Reset progress">
         <section className="label">

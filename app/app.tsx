@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import type { Deck } from "@/lib/apkg";
 import { DECK_COLORS, breakdown } from "@/lib/cards";
 import { createDeck, deleteDeck, importFile, listDecks, loadSettings, editDeck, saveDeck, allowMore, saveSettings, syncBuiltIn, today, NO_LIMIT, type Settings } from "@/lib/store";
+import { unpackLink } from "@/lib/share";
 import Browse from "./browse";
 import DeckPage from "./deck";
 import Drill from "./drill";
@@ -81,6 +82,28 @@ export default function App() {
     return () => {
       live = false;
     };
+  }, []);
+
+  // A deck sent as a link waits here until the user says yes; opening a link alone adds nothing.
+  const [shared, setShared] = useState<Deck | null>(null);
+  const [askShared, setAskShared] = useState(false);
+  useEffect(() => {
+    const read = () => {
+      const code = /^#deck=(.*)$/.exec(window.location.hash)?.[1];
+      if (code === undefined) return;
+      // Taken off the address so a reload or a bookmark does not ask again.
+      window.history.replaceState(window.history.state, "", window.location.pathname + window.location.search);
+      unpackLink(code, `up-${Date.now()}`).then(
+        (deck) => {
+          setShared(deck);
+          setAskShared(true);
+        },
+        (e: Error) => setError(e.message),
+      );
+    };
+    read();
+    window.addEventListener("hashchange", read);
+    return () => window.removeEventListener("hashchange", read);
   }, []);
 
   async function upload(file: File | undefined) {
@@ -169,6 +192,44 @@ export default function App() {
 
       <Dialog open={showHelp} onClose={() => setShowHelp(false)} label="Help center">
         <Help onClose={() => setShowHelp(false)} />
+      </Dialog>
+      <Dialog open={askShared && !!decks} onClose={() => setAskShared(false)} label="Add this deck?">
+        {shared && (
+          <section className="label">
+            <div className="band band-ink" style={{ background: DECK_COLORS[shared.color ?? "Black"] }}>
+              <h2 className="band-state">Shared with you</h2>
+              <span className="band-no">
+                {shared.cards.length} <small>{shared.cards.length === 1 ? "card" : "cards"}</small>
+              </span>
+            </div>
+            <div className="dialog-body">
+              <p>
+                Add <b>{shared.name}</b> to your decks?
+              </p>
+              <div className="dialog-actions">
+                <button
+                  className="btn btn-ink"
+                  data-focus
+                  onClick={async () => {
+                    setAskShared(false);
+                    try {
+                      await saveDeck(shared);
+                      setDecks((d) => [...(d ?? []), shared]);
+                      go(`deck=${encodeURIComponent(shared.id)}`);
+                    } catch {
+                      setError("The deck could not be added. This device may be out of space.");
+                    }
+                  }}
+                >
+                  Add deck
+                </button>
+                <button className="btn btn-line" onClick={() => setAskShared(false)}>
+                  Not now
+                </button>
+              </div>
+            </div>
+          </section>
+        )}
       </Dialog>
       <Dialog open={addingDeck} onClose={() => setAddingDeck(false)} label="Add deck">
         <section className="label">

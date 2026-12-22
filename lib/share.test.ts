@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import type { Deck } from "./apkg.ts";
 import { ownCard } from "./cards.ts";
-import { packDeck, unpackDeck } from "./share.ts";
+import { packDeck, packLink, unpackDeck, unpackLink } from "./share.ts";
 
 const clean = (html: string) => html.replace(/<script.*?<\/script>/g, "");
 const deck = {
@@ -31,4 +32,29 @@ test("a shared file is not trusted", () => {
   assert.deepEqual(got.cards[1].quiz?.answers, ["a"]);
   // A picture that is not plain image data never reaches the card's HTML.
   assert.equal(ownCard({ q: "q", a: "a", others: [], image: 'x" onerror="alert(1)' }).front, "q");
+});
+
+const mine = (cards: Deck["cards"], builtIn = false): Deck => ({ id: "d", name: "Tubes é", color: "Teal", builtIn, cards });
+
+test("a deck fits in a link and comes back the same, with a fixed answer", async () => {
+  const cards = [ownCard({ q: "a < b?", a: "x", others: ["y", "z"] }, "1", () => 0.5), ownCard({ q: "flip", a: "back", others: [] }, "2")];
+  const path = await packLink(mine(cards), { "1": { answers: ["a"] } });
+  const got = await unpackLink(path!.split("#deck=")[1], "new");
+  assert.deepEqual([got.name, got.color, got.cards.length, got.builtIn], ["Tubes é", "Teal", 2, false]);
+  assert.deepEqual(got.cards[0].own, { q: "a < b?", a: "y", others: ["x", "z"], image: undefined });
+  assert.ok(!got.cards[0].front.includes("a < b"));
+  assert.equal(got.cards[1].quiz, undefined);
+});
+
+test("decks that do not fit have no link, and built-in decks use their address", async () => {
+  const plain = { id: "2", front: "f", back: "b" };
+  assert.equal(await packLink(mine([plain]), {}), null);
+  assert.equal(await packLink(mine([ownCard({ q: "q", a: "a", others: [], image: "data:image/png;base64,AA" })]), {}), null);
+  const long = Array.from({ length: 900 }, (_, i) => ownCard({ q: `${Math.sin(i)}`, a: `${Math.cos(i)}`, others: [] }));
+  assert.equal(await packLink(mine(long), {}), null);
+  assert.equal(await packLink(mine([plain], true), {}), "/?deck=d");
+});
+
+test("a broken or cut link says so", async () => {
+  for (const code of ["", "%%%", "abcd", "A".repeat(9000)]) await assert.rejects(unpackLink(code, "x"), /not complete/);
 });

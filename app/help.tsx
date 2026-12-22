@@ -102,7 +102,7 @@ const TABS: Record<string, Topic[]> = {
     {
       title: "Share a deck",
       icon: "M10 12V3.5M6.5 7L10 3.5 13.5 7M4.5 10.5v6h11v-6",
-      body: <p>Open the deck and tap Share. You get one file to send. Your classmate taps Add deck, then Import a file. Your answer fixes are included; your progress, notes and flags are not.</p>,
+      body: <p>Open the deck and tap Share. Copy a link to send, or export a file, which your classmate opens with Add deck, then Import a file. Decks with pictures or very many cards need the file. Your progress, notes and flags are never included.</p>,
     },
     {
       title: "Rename or recolor a deck",
