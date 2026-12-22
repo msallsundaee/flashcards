@@ -2,8 +2,8 @@
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import type { Deck } from "@/lib/apkg";
-import { breakdown } from "@/lib/cards";
-import { createDeck, deleteDeck, importFile, listDecks, loadSettings, renameDeck, saveDeck, allowMore, saveSettings, syncBuiltIn, today, NO_LIMIT, type Settings } from "@/lib/store";
+import { DECK_COLORS, breakdown } from "@/lib/cards";
+import { createDeck, deleteDeck, importFile, listDecks, loadSettings, editDeck, saveDeck, allowMore, saveSettings, syncBuiltIn, today, NO_LIMIT, type Settings } from "@/lib/store";
 import Browse from "./browse";
 import DeckPage from "./deck";
 import Drill from "./drill";
@@ -124,8 +124,8 @@ export default function App() {
         onBack={() => leave("")}
         onOpen={(query) => go(`${home}&${query}`)}
         onCards={saveCards}
-        onRename={async (name) => {
-          const next = await renameDeck(open, name);
+        onEdit={async (name, color) => {
+          const next = await editDeck(open, name, color);
           setDecks((d) => d?.map((x) => (x.id === next.id ? next : x)) ?? null);
         }}
       />
@@ -345,7 +345,7 @@ function DeckLabel({ deck, index, settings, onOpen, onDelete }: { deck: Deck; in
     // The label sits on a stack: one sheet beneath it, two for a big deck. --i staggers the entrance.
     <li className="deck-stack" data-thick={deck.cards.length > 200 || undefined} style={{ "--i": index } as React.CSSProperties}>
      {/* The whole label opens the deck; its own buttons keep their jobs, and "See progress" is the keyboard way in. */}
-     <article className="label deck" onClick={(e) => !(e.target as HTMLElement).closest("button") && onOpen("")}>
+     <article className="label deck" style={{ "--deck": DECK_COLORS[deck.color ?? ""] } as React.CSSProperties} onClick={(e) => !(e.target as HTMLElement).closest("button") && onOpen("")}>
       <div className="band band-ink">
         <h2 className="band-name">{deck.name}</h2>
         <span className="band-no">

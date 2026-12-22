@@ -11,7 +11,7 @@ export type Card = {
   /** What the user typed, on a card written in the app; front, back and quiz are built from it. */
   own?: { q: string; a: string; others: string[] };
 };
-export type Deck = { id: string; name: string; cards: Card[]; builtIn: boolean; version?: number; renamed?: boolean };
+export type Deck = { id: string; name: string; cards: Card[]; builtIn: boolean; version?: number; renamed?: boolean; /** A key of DECK_COLORS; none means ink. */ color?: string };
 
 type SqlDb = { exec(sql: string): { values: unknown[][] }[]; close(): void };
 declare global {

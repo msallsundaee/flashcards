@@ -93,3 +93,6 @@ export function ownCard(typed: NonNullable<Card["own"]>, id = `own-${Date.now()}
   const options = [...others.slice(0, at), a, ...others.slice(at)].map((text, i) => ({ key: String.fromCharCode(65 + i), html: asHtml(text) }));
   return { ...card, quiz: { prompt: card.front, options, answers: [options[at].key], extra: "", source: "Your card" } };
 }
+
+/** Band colours for a deck. Dark enough for white text, and none of the four that mean new, learning, review or wrong. */
+export const DECK_COLORS: Record<string, string> = { Black: "#1d1d1f", Purple: "#6d28d9", Pink: "#a21caf", Teal: "#0e7490", Brown: "#78471f", Slate: "#475569" };

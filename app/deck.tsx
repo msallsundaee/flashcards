@@ -5,7 +5,7 @@ import { Dialog } from "./card";
 import { CardForm } from "./card-form";
 import { useState } from "react";
 import type { Card, Deck } from "@/lib/apkg";
-import { KNOWN_DAYS, breakdown, missedToday, mostMissed, plain } from "@/lib/cards";
+import { DECK_COLORS, KNOWN_DAYS, breakdown, missedToday, mostMissed, plain } from "@/lib/cards";
 import { allowMore, loadEdits, loadMisses, loadSession, resetProgress, saveSession, studyAllToday, today } from "@/lib/store";
 
 const WEEKS = KNOWN_DAYS / 7;
@@ -18,9 +18,10 @@ const PARTS = [
 
 type Row = { id: string; n: number; text: string; times?: number };
 
-export default function DeckPage({ deck, onBack, onOpen, onRename, onCards }: { deck: Deck; onBack: () => void; onOpen: (query: string) => void; onRename: (name: string) => void; onCards: (cards: Card[]) => Promise<Deck> }) {
+export default function DeckPage({ deck, onBack, onOpen, onEdit, onCards }: { deck: Deck; onBack: () => void; onOpen: (query: string) => void; onEdit: (name: string, color: string | undefined) => void; onCards: (cards: Card[]) => Promise<Deck> }) {
   const [renaming, setRenaming] = useState(false);
   const [name, setName] = useState(deck.name);
+  const [color, setColor] = useState(deck.color ?? "Black");
   // How many cards to study this session: all that are waiting, a preset, or a typed number.
   const [{ choice, size }, setSession] = useState(loadSession);
   const pickSession = (next: { choice: string; size: string }) => {
@@ -57,7 +58,7 @@ export default function DeckPage({ deck, onBack, onOpen, onRename, onCards }: { 
   const start = () => onOpen(session < total ? `mode=study&n=${session}` : "mode=study");
 
   return (
-    <main className="dp">
+    <main className="dp" style={{ "--deck": DECK_COLORS[deck.color ?? ""] } as React.CSSProperties}>
       <header className="study-head">
         <button className="icon-btn" onClick={onBack} aria-label="Back to decks">
           <svg viewBox="0 0 20 20" aria-hidden="true">
@@ -75,10 +76,11 @@ export default function DeckPage({ deck, onBack, onOpen, onRename, onCards }: { 
         </button>
         <button
           className="icon-btn"
-          aria-label="Rename deck"
+          aria-label="Edit deck"
           aria-haspopup="dialog"
           onClick={() => {
             setName(deck.name);
+            setColor(deck.color ?? "Black");
             setRenaming(true);
           }}
         >
@@ -287,17 +289,17 @@ export default function DeckPage({ deck, onBack, onOpen, onRename, onCards }: { 
           </div>
         </section>
       </Dialog>
-      <Dialog open={renaming} onClose={() => setRenaming(false)} label="Rename deck">
+      <Dialog open={renaming} onClose={() => setRenaming(false)} label="Edit deck">
         <section className="label">
-          <div className="band band-ink">
-            <h2 className="band-state">Rename deck</h2>
+          <div className="band band-ink" style={{ background: DECK_COLORS[color] }}>
+            <h2 className="band-state">Edit deck</h2>
           </div>
           <form
             className="dialog-body"
             onSubmit={(e) => {
               e.preventDefault();
               if (!name.trim()) return;
-              onRename(name.trim());
+              onEdit(name.trim(), color === "Black" ? undefined : color);
               setRenaming(false);
             }}
           >
@@ -305,6 +307,14 @@ export default function DeckPage({ deck, onBack, onOpen, onRename, onCards }: { 
               Deck name
               <input type="text" value={name} maxLength={60} data-focus onChange={(e) => setName(e.target.value)} />
             </label>
+            <fieldset>
+              <legend>Color</legend>
+              <div className="swatches">
+                {Object.entries(DECK_COLORS).map(([key, hex]) => (
+                  <input key={key} type="radio" name="deck-color" aria-label={key} title={key} checked={color === key} onChange={() => setColor(key)} style={{ backgroundColor: hex }} />
+                ))}
+              </div>
+            </fieldset>
             <div className="dialog-actions">
               <button className="btn btn-ink" type="submit" disabled={!name.trim()}>
                 Save
