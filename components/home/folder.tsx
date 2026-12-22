@@ -26,7 +26,7 @@ export function Folder({ name, color, decks, index, settings, onOpen }: { name: 
           <span className="folder-line">
             {decks.length} {decks.length === 1 ? "deck" : "decks"} · {cards} {cards === 1 ? "card" : "cards"}
           </span>
-          <span className="folder-ready">{ready > 0 ? `${ready} ready to study` : "All done for today"}</span>
+          <span className="folder-ready">{!decks.length ? "Tap to add decks" : ready > 0 ? `${ready} ready to study` : "All done for today"}</span>
         </span>
       </button>
     </li>

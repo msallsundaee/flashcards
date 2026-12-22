@@ -1,14 +1,13 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import { DECK_COLORS } from "@/lib/cards";
+import { Quiet, Rack } from "../illustrations/scenes";
 import { Dialog } from "../ui/dialog";
-import { Swatches } from "../ui/swatches";
+import { FolderForm } from "./folder-form";
 
-/** The decks of one folder, and where its name and colour are changed. */
-export function FolderPage({ name, color, onBack, onEdit, children }: { name: string; color: string | undefined; onBack: () => void; onEdit: (name: string, color: string) => void; children: ReactNode }) {
+/** The decks of one folder, and where the folder itself is changed. */
+export function FolderPage({ name, color, empty, onBack, onAdd, onEdit, onDelete, children }: { name: string; color: string | undefined; empty: boolean; onBack: () => void; onAdd: () => void; onEdit: (name: string, color: string) => void; onDelete: () => void; children: ReactNode }) {
   const [editing, setEditing] = useState(false);
-  const [draft, setDraft] = useState({ name, color: color ?? "Black" });
   return (
     <main className="shelf folder-page">
       <header className="study-head">
@@ -20,50 +19,41 @@ export function FolderPage({ name, color, onBack, onEdit, children }: { name: st
         <div className="study-title">
           <h1>{name}</h1>
         </div>
-        <button
-          className="icon-btn head-end"
-          aria-label="Edit folder"
-          aria-haspopup="dialog"
-          onClick={() => {
-            setDraft({ name, color: color ?? "Black" });
-            setEditing(true);
-          }}
-        >
-          <svg viewBox="0 0 20 20" aria-hidden="true">
-            <path d="M4 16l.8-3.4 8.6-8.6 2.6 2.6-8.6 8.6zM11.6 5.8l2.6 2.6" />
-          </svg>
-        </button>
+        <div className="shelf-tools head-end">
+          <button className="btn btn-shell icon-on-phone" aria-haspopup="dialog" aria-label="Add deck" onClick={onAdd}>
+            <svg viewBox="0 0 20 20" aria-hidden="true">
+              <path d="M10 4v12M4 10h12" />
+            </svg>
+            <span>Add deck</span>
+          </button>
+          <button className="icon-btn" aria-label="Edit folder" aria-haspopup="dialog" onClick={() => setEditing(true)}>
+            <svg viewBox="0 0 20 20" aria-hidden="true">
+              <path d="M4 16l.8-3.4 8.6-8.6 2.6 2.6-8.6 8.6zM11.6 5.8l2.6 2.6" />
+            </svg>
+          </button>
+        </div>
       </header>
-      <ul className="shelf-list">{children}</ul>
-      <Dialog open={editing} onClose={() => setEditing(false)} label="Edit folder">
-        <section className="label">
-          <div className="band band-ink" style={{ background: DECK_COLORS[draft.color] }}>
-            <h2 className="band-state">Edit folder</h2>
-          </div>
-          <form
-            className="dialog-body"
-            onSubmit={(e) => {
-              e.preventDefault();
-              if (!draft.name.trim()) return;
-              setEditing(false);
-              onEdit(draft.name.trim(), draft.color);
-            }}
-          >
-            <label className="field">
-              Folder name
-              <input type="text" value={draft.name} maxLength={40} data-focus onChange={(e) => setDraft({ ...draft, name: e.target.value })} />
-            </label>
-            <Swatches value={draft.color} onChange={(c) => setDraft({ ...draft, color: c })} />
-            <div className="dialog-actions">
-              <button className="btn btn-ink" type="submit" disabled={!draft.name.trim()}>
-                Save
-              </button>
-              <button className="btn btn-line" type="button" onClick={() => setEditing(false)}>
-                Cancel
-              </button>
-            </div>
-          </form>
+      {empty && (
+        <section className="label folder-empty">
+          <Quiet art={<Rack />}>No decks in here yet. Add one, or open a deck you have and tap its pencil to move it in.</Quiet>
+          <button className="btn btn-ink" aria-haspopup="dialog" onClick={onAdd}>
+            Add deck
+          </button>
         </section>
+      )}
+      {children}
+      <Dialog open={editing} onClose={() => setEditing(false)} label="Edit folder">
+        <FolderForm
+          title="Edit folder"
+          save="Save"
+          start={{ name, color: color ?? "Black" }}
+          onClose={() => setEditing(false)}
+          onDelete={onDelete}
+          onSave={(next, c) => {
+            setEditing(false);
+            onEdit(next, c);
+          }}
+        />
       </Dialog>
     </main>
   );

@@ -65,8 +65,8 @@ export async function editDeck(deck: Deck, name: string, color: string | undefin
 }
 
 /** An empty deck to write cards in. */
-export async function createDeck(name: string): Promise<Deck> {
-  const deck: Deck = { id: `up-${Date.now()}`, name, cards: [], builtIn: false };
+export async function createDeck(name: string, folder?: string): Promise<Deck> {
+  const deck: Deck = { id: `up-${Date.now()}`, name, cards: [], builtIn: false, folder };
   await saveDeck(deck);
   return deck;
 }
@@ -109,9 +109,9 @@ export const saveSettings = (s: Settings) => write("settings", s);
 /** The last "cards this session" choice on a deck page, so it does not have to be picked again. */
 export const loadSession = () => read("session", { choice: "all", size: "" });
 export const saveSession = (v: { choice: string; size: string }) => write("session", v);
-/** Folder name to a key of DECK_COLORS. The folders themselves are only names on their decks. */
-export const loadFolderColors = () => read<Record<string, string>>("folder-colors", {});
-export const saveFolderColors = (v: Record<string, string>) => write("folder-colors", v);
+/** Every folder, empty ones too: its name to a key of DECK_COLORS. */
+export const loadFolders = () => read<Record<string, string>>("folder-colors", {});
+export const saveFolders = (v: Record<string, string>) => write("folder-colors", v);
 const dayKey = (deckId: string) => `new:${deckId}:${new Date().toDateString()}`;
 /** New cards started today, and the extra allowance the user asked for today. */
 export const newToday = (deckId: string) => read(dayKey(deckId), { seen: 0, extra: 0 });

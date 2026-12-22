@@ -100,14 +100,19 @@ const TABS: Record<string, Topic[]> = {
       body: <p>Tap Add deck on the home page. Name a new one to write yourself, or tap Import a file to bring in an .apkg deck exported from Anki or a deck a classmate shared.</p>,
     },
     {
+      title: "Use folders",
+      icon: "M2.5 15.5v-11h5l2 2.5h8v8.5z",
+      body: <p>Tap Add folder on the home page, then add decks inside it. The pencil in a folder changes its name or color, or deletes it. Deleting a folder keeps its decks.</p>,
+    },
+    {
       title: "Share a deck",
       icon: "M10 12V3.5M6.5 7L10 3.5 13.5 7M4.5 10.5v6h11v-6",
       body: <p>Open the deck and tap Share. Copy a link to send, or export a file, which your classmate opens with Add deck, then Import a file. Decks with pictures or very many cards need the file. Your progress, notes and flags are never included.</p>,
     },
     {
-      title: "Rename, recolor or file a deck",
+      title: "Rename, recolor or move a deck",
       icon: "M10 3.5c3 3.4 4.5 5.8 4.5 8a4.5 4.5 0 0 1-9 0c0-2.2 1.5-4.6 4.5-8z",
-      body: <p>Open the deck and tap the pencil at the top. There you can also put it in a folder. Open a folder and tap its pencil to change its name or color. A folder goes away when its last deck leaves; the decks are never deleted with it.</p>,
+      body: <p>Open the deck and tap the pencil at the top. There you can also move it to another folder.</p>,
     },
     {
       title: "Start a deck over",

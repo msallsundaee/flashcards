@@ -62,7 +62,7 @@ export function DeckLabel({ deck, index, settings, onOpen, onDelete }: { deck: D
                 onOpen("mode=study");
               }}
             >
-              Study {more} more new {more === 1 ? "card" : "cards"}
+              Study {more} more
             </button>
           ) : (
             <Quiet art={deck.cards.length ? <Resting /> : <Rack />}>{deck.cards.length ? "Nothing due today. Come back tomorrow." : "No cards yet. Open the deck to write some."}</Quiet>

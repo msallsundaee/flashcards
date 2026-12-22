@@ -4,14 +4,16 @@ import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useTheme } from "next-themes";
 import type { Deck } from "@/lib/apkg";
 import { unpackLink } from "@/lib/share";
-import { createDeck, deleteDeck, editDeck, importFile, listDecks, loadFolderColors, loadSettings, saveDeck, saveFolderColors, saveSettings, syncBuiltIn, type Settings } from "@/lib/store";
+import { createDeck, deleteDeck, editDeck, importFile, listDecks, loadFolders, loadSettings, saveDeck, saveFolders, saveSettings, syncBuiltIn, type Settings } from "@/lib/store";
 import Browse from "./deck/browse";
 import DeckPage from "./deck/deck-page";
 import Review from "./study/review";
 import { Help } from "./home/help";
 import Study from "./study/study";
 import { DeckLabel } from "./home/deck-label";
+import { AddDeck } from "./home/add-deck";
 import { Folder } from "./home/folder";
+import { FolderForm } from "./home/folder-form";
 import { FolderPage } from "./home/folder-page";
 import { Greeting } from "./home/greeting";
 import { SettingsPanel } from "./home/settings";
@@ -54,7 +56,9 @@ export default function App() {
   const [showSettings, setShowSettings] = useState(false);
   const [showHelp, setShowHelp] = useState(false);
   const [addingDeck, setAddingDeck] = useState(false);
-  const [deckName, setDeckName] = useState("");
+  const [addingFolder, setAddingFolder] = useState(false);
+  // The folder an import was asked for, kept while the file picker is open.
+  const importInto = useRef("");
   const { resolvedTheme } = useTheme();
   // The browser bar takes the shell colour of the theme actually showing, not the device's.
   useEffect(() => {
@@ -79,7 +83,7 @@ export default function App() {
       .then((have) => {
         if (!live) return have;
         setSettings(loadSettings());
-        setFolderColors(loadFolderColors());
+        setFolderColors(loadFolders());
         if (have.length) setDecks(have);
         return syncBuiltIn(have);
       })
@@ -112,12 +116,20 @@ export default function App() {
     return () => window.removeEventListener("hashchange", read);
   }, []);
 
+  function keepFolders(next: Record<string, string>) {
+    saveFolders(next);
+    setFolderColors(next);
+  }
+
   async function upload(file: File | undefined) {
     if (!file) return;
     setError(null);
     setReading(file.name);
     try {
-      const deck = await importFile(file);
+      const added = await importFile(file);
+      const into = importInto.current;
+      const deck = into ? await editDeck(added, added.name, added.color, into) : added;
+      if (into) keepFolders({ [into]: "Black", ...folderColors });
       setDecks((d) => [...(d ?? []), deck]);
     } catch (e) {
       setError((e as Error).message || "That file could not be read.");
@@ -135,7 +147,7 @@ export default function App() {
   }
 
   const params = new URLSearchParams(search);
-  const folders = [...new Set(decks?.flatMap((d) => d.folder ?? []))].sort((a, b) => a.localeCompare(b));
+  const folders = [...new Set([...Object.keys(folderColors), ...(decks?.flatMap((d) => d.folder ?? []) ?? [])])].sort((a, b) => a.localeCompare(b));
   const open = decks?.find((d) => d.id === params.get("deck"));
   if (open) {
     const home = `deck=${encodeURIComponent(open.id)}`;
@@ -159,6 +171,7 @@ export default function App() {
         onCards={saveCards}
         onEdit={async (name, color, folder) => {
           const next = await editDeck(open, name, color, folder);
+          if (folder) keepFolders({ [folder]: "Black", ...folderColors });
           setDecks((d) => d?.map((x) => (x.id === next.id ? next : x)) ?? null);
         }}
       />
@@ -181,28 +194,86 @@ export default function App() {
     );
 
   const folder = folders.find((f) => f === params.get("folder"));
+  // What the home page and a folder both show.
+  const problem = error && (
+    <p className="notice" role="alert">
+      {error}
+    </p>
+  );
+  const loading = (!decks || reading) && !error && (
+    <li className="label deck is-loading" aria-busy="true">
+      <div className="band band-ink">
+        <span className="band-name">{reading ?? "Getting your decks ready"}</span>
+      </div>
+      <div className="deck-body">
+        <Quiet art={<Pipette />}>{reading ? "Reading the cards and images…" : "This takes a few seconds the first time."}</Quiet>
+      </div>
+    </li>
+  );
+  const adding = (
+    <>
+      <input ref={fileInput} type="file" accept=".apkg,.json" hidden onChange={(e) => upload(e.target.files?.[0])} />
+      <Dialog open={addingDeck} onClose={() => setAddingDeck(false)} label="Add deck">
+        <AddDeck
+          folders={folders}
+          inside={folder ?? ""}
+          onCreate={async (name, into) => {
+            setAddingDeck(false);
+            try {
+              const deck = await createDeck(name, into || undefined);
+              if (into) keepFolders({ [into]: "Black", ...folderColors });
+              setDecks((d) => [...(d ?? []), deck]);
+              go(`deck=${encodeURIComponent(deck.id)}`);
+            } catch {
+              setError("The deck could not be created. This device may be out of space.");
+            }
+          }}
+          onImport={(into) => {
+            importInto.current = into;
+            fileInput.current?.click();
+            setAddingDeck(false);
+          }}
+        />
+      </Dialog>
+    </>
+  );
+
   if (folder) {
     const inside = decks!.filter((d) => d.folder === folder);
+    // Move every deck in it: to its new name, or out.
+    const move = async (to: string | undefined) => {
+      const moved = await Promise.all(inside.map((d) => editDeck(d, d.name, d.color, to)));
+      setDecks((all) => all?.map((d) => moved.find((m) => m.id === d.id) ?? d) ?? null);
+    };
+    const others = Object.fromEntries(Object.entries(folderColors).filter(([name]) => name !== folder));
     return (
       <FolderPage
         name={folder}
         color={folderColors[folder]}
+        empty={!inside.length && !reading}
         onBack={() => leave("")}
+        onAdd={() => setAddingDeck(true)}
         onEdit={async (name, color) => {
-          const colors = { ...folderColors, [name]: color };
           if (name !== folder) {
-            delete colors[folder];
-            const moved = await Promise.all(inside.map((d) => editDeck(d, d.name, d.color, name)));
-            setDecks((all) => all?.map((d) => moved.find((m) => m.id === d.id) ?? d) ?? null);
+            await move(name);
             // Same screen under its new name, so Back still goes home.
             window.history.replaceState(window.history.state, "", `?folder=${encodeURIComponent(name)}`);
             window.dispatchEvent(new PopStateEvent("popstate"));
           }
-          saveFolderColors(colors);
-          setFolderColors(colors);
+          keepFolders({ ...others, [name]: color });
+        }}
+        onDelete={async () => {
+          await move(undefined);
+          keepFolders(others);
+          leave("");
         }}
       >
-        {inside.map(label)}
+        {problem}
+        <ul className="shelf-list">
+          {inside.map(label)}
+          {loading}
+        </ul>
+        {adding}
       </FolderPage>
     );
   }
@@ -230,6 +301,12 @@ export default function App() {
       <header className="shelf-head">
         <h1>Decks</h1>
         <div className="shelf-tools">
+          <button className="btn btn-shell icon-on-phone" aria-haspopup="dialog" aria-label="Add folder" onClick={() => setAddingFolder(true)} disabled={!decks}>
+            <svg viewBox="0 0 20 20" aria-hidden="true">
+              <path d="M2.5 15.5v-11h5l2 2.5h8v8.5zM10 9v4.5M7.75 11.25h4.5" />
+            </svg>
+            <span>Add folder</span>
+          </button>
           <button className="btn btn-shell" aria-haspopup="dialog" onClick={() => setAddingDeck(true)} disabled={!!reading || !decks}>
             <svg viewBox="0 0 20 20" aria-hidden="true">
               <path d="M10 4v12M4 10h12" />
@@ -237,7 +314,6 @@ export default function App() {
             Add deck
           </button>
         </div>
-        <input ref={fileInput} type="file" accept=".apkg,.json" hidden onChange={(e) => upload(e.target.files?.[0])} />
       </header>
 
       <Dialog open={showHelp} onClose={() => setShowHelp(false)} label="Help center">
@@ -261,55 +337,22 @@ export default function App() {
           />
         )}
       </Dialog>
-      <Dialog open={addingDeck} onClose={() => setAddingDeck(false)} label="Add deck">
-        <section className="label">
-          <div className="band band-ink">
-            <h2 className="band-state">Add deck</h2>
-          </div>
-          <form
-            className="dialog-body"
-            onSubmit={async (e) => {
-              e.preventDefault();
-              if (!deckName.trim()) return;
-              setAddingDeck(false);
-              try {
-                const deck = await createDeck(deckName.trim());
-                setDecks((d) => [...(d ?? []), deck]);
-                setDeckName("");
-                go(`deck=${encodeURIComponent(deck.id)}`);
-              } catch {
-                setError("The deck could not be created. This device may be out of space.");
-              }
-            }}
-          >
-            <label className="field">
-              New deck name
-              <input type="text" value={deckName} maxLength={60} data-focus onChange={(e) => setDeckName(e.target.value)} />
-            </label>
-            <div className="dialog-actions">
-              <button className="btn btn-ink" type="submit" disabled={!deckName.trim()}>
-                Create
-              </button>
-              <button
-                className="btn btn-line"
-                type="button"
-                onClick={() => {
-                  fileInput.current?.click();
-                  setAddingDeck(false);
-                }}
-              >
-                Import a file
-              </button>
-            </div>
-          </form>
-        </section>
+      {adding}
+      <Dialog open={addingFolder} onClose={() => setAddingFolder(false)} label="Add folder">
+        <FolderForm
+          title="Add folder"
+          save="Create"
+          onClose={() => setAddingFolder(false)}
+          onSave={(name, color) => {
+            setAddingFolder(false);
+            // A name already in use opens that folder as it is.
+            keepFolders({ [name]: color, ...folderColors });
+            go(`folder=${encodeURIComponent(name)}`);
+          }}
+        />
       </Dialog>
 
-      {error && (
-        <p className="notice" role="alert">
-          {error}
-        </p>
-      )}
+      {problem}
 
       {settings && (
         <Dialog open={showSettings} onClose={() => setShowSettings(false)} label="Settings">
@@ -323,16 +366,7 @@ export default function App() {
             <Folder key={`${name}:${settings.newPerDay}`} name={name} color={folderColors[name]} index={index} decks={decks!.filter((d) => d.folder === name)} settings={settings} onOpen={() => go(`folder=${encodeURIComponent(name)}`)} />
           ))}
         {decks?.filter((d) => !d.folder).map((deck, i) => label(deck, folders.length + i))}
-        {(!decks || reading) && !error && (
-          <li className="label deck is-loading" aria-busy="true">
-            <div className="band band-ink">
-              <span className="band-name">{reading ?? "Getting your decks ready"}</span>
-            </div>
-            <div className="deck-body">
-              <Quiet art={<Pipette />}>{reading ? "Reading the cards and images…" : "This takes a few seconds the first time."}</Quiet>
-            </div>
-          </li>
-        )}
+        {loading}
       </ul>
 
       <p className="shelf-note">Write your own deck, or import one from Anki (.apkg) or a classmate. Decks and progress stay on this device.</p>

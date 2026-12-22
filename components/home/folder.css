@@ -96,3 +96,26 @@
 .folder-page .study-head {
   margin-bottom: 12px;
 }
+.folder-page .study-title {
+  flex: 1;
+}
+.folder-empty {
+  max-width: 512px;
+  margin-bottom: 16px;
+  padding: 28px 24px;
+}
+.folder-empty .btn {
+  margin-top: 18px;
+}
+/* On a phone the title and the buttons share one row, so these are only their icons. */
+@media (max-width: 719px) {
+  .icon-on-phone {
+    width: 44px;
+  }
+  .shelf-tools .icon-on-phone {
+    padding: 0;
+  }
+  .icon-on-phone span {
+    display: none;
+  }
+}

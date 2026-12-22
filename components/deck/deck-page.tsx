@@ -4,6 +4,7 @@ import "./deck.css";
 import { CardForm } from "../card/card-form";
 import { Quiet, Rack, Resting, Spotless, Tube } from "../illustrations/scenes";
 import { Dialog } from "../ui/dialog";
+import { FolderField } from "../ui/folder-field";
 import { Swatches } from "../ui/swatches";
 import { Share } from "./share";
 import { useState } from "react";
@@ -26,8 +27,6 @@ export default function DeckPage({ deck, folders, onBack, onOpen, onEdit, onCard
   const [name, setName] = useState(deck.name);
   const [color, setColor] = useState(deck.color ?? "Black");
   const [folder, setFolder] = useState(deck.folder ?? "");
-  // null while an existing folder (or none) is chosen; the typed name otherwise.
-  const [newFolder, setNewFolder] = useState<string | null>(null);
   // How many cards to study this session: all that are waiting, a preset, or a typed number.
   const [{ choice, size }, setSession] = useState(loadSession);
   const pickSession = (next: { choice: string; size: string }) => {
@@ -89,7 +88,6 @@ export default function DeckPage({ deck, folders, onBack, onOpen, onEdit, onCard
             setName(deck.name);
             setColor(deck.color ?? "Black");
             setFolder(deck.folder ?? "");
-            setNewFolder(null);
             setRenaming(true);
           }}
         >
@@ -318,7 +316,7 @@ export default function DeckPage({ deck, folders, onBack, onOpen, onEdit, onCard
             onSubmit={(e) => {
               e.preventDefault();
               if (!name.trim()) return;
-              onEdit(name.trim(), color === "Black" ? undefined : color, (newFolder ?? folder).trim() || undefined);
+              onEdit(name.trim(), color === "Black" ? undefined : color, folder.trim() || undefined);
               setRenaming(false);
             }}
           >
@@ -326,24 +324,7 @@ export default function DeckPage({ deck, folders, onBack, onOpen, onEdit, onCard
               Deck name
               <input type="text" value={name} maxLength={60} data-focus onChange={(e) => setName(e.target.value)} />
             </label>
-            <label className="field">
-              Folder
-              <select value={newFolder === null ? `in:${folder}` : "new"} onChange={(e) => (e.target.value === "new" ? setNewFolder("") : (setNewFolder(null), setFolder(e.target.value.slice(3))))}>
-                <option value="in:">None</option>
-                {folders.map((f) => (
-                  <option key={f} value={`in:${f}`}>
-                    {f}
-                  </option>
-                ))}
-                <option value="new">New folder…</option>
-              </select>
-            </label>
-            {newFolder !== null && (
-              <label className="field">
-                New folder name
-                <input type="text" value={newFolder} maxLength={40} autoFocus onChange={(e) => setNewFolder(e.target.value)} />
-              </label>
-            )}
+            <FolderField folders={folders} value={folder} onChange={setFolder} />
             <Swatches value={color} onChange={setColor} />
             <div className="dialog-actions">
               <button className="btn btn-ink" type="submit" disabled={!name.trim()}>

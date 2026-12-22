@@ -538,15 +538,18 @@ label.row {
   gap: 16px;
   padding: 16px 16px 20px;
 }
-/* Study takes the row; Progress sits beside it and drops below only when the label runs long. */
+/* Study and See progress always share one row; only a scene with its text takes a row of its own. */
 .deck-actions {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
   gap: 8px;
 }
+.deck-actions:has(.quiet) {
+  flex-wrap: wrap;
+}
 .deck-actions .btn {
   min-height: 44px;
+  padding: 0 12px;
   font-size: 0.9375rem;
 }
 .deck-actions .btn-ink {
@@ -554,9 +557,9 @@ label.row {
   width: auto;
 }
 .deck-actions .btn-line {
-  flex: 0 1 auto;
+  flex: none;
   width: auto;
-  padding: 0 18px;
+  padding: 0 14px;
 }
 .deck-actions .deck-status {
   flex: 1 1 100%;
