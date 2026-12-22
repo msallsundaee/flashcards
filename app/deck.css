@@ -52,9 +52,12 @@
   background: var(--deck, var(--ink));
 }
 .swatches {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
+  /* Two even rows of six. */
+  display: grid;
+  grid-template-columns: repeat(6, 44px);
+  justify-content: space-between;
+  gap: 8px 0;
+  max-width: 360px;
 }
 .swatches input {
   appearance: none;

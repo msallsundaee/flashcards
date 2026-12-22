@@ -1,17 +1,67 @@
-/* The help center: a grouped list of topics that open in place. */
-.help {
-  outline: none;
+/* The help center: the home page's ink panel on top, then four short tabs of topics that open in place. */
+.help-head {
+  position: relative;
+  padding: 24px 20px 26px;
+  background: var(--ink);
+  color: #fff;
 }
-.help details + details {
-  border-top: 1px solid var(--rule);
+.help-head h2 {
+  font-size: 1.75rem;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+}
+.help-head p {
+  max-width: 13rem;
+  margin-top: 6px;
+  color: rgb(255 255 255 / 0.72);
+  font-size: 0.9375rem;
+  line-height: 1.35;
+}
+/* Unlike on the shelf, nothing rises past the panel here. */
+.help-head .fan-wrap {
+  inset: 0;
+  border-radius: 0;
+}
+.help-head .fan {
+  right: -10px;
+  bottom: -30px;
+  width: 150px;
+  translate: none;
+}
+.help-body {
+  display: grid;
+  gap: 14px;
+  /* Room for the longest tab, so the panel does not jump when tabs change. */
+  align-content: start;
+  min-height: 462px;
+  padding: 16px 16px 4px;
+}
+.help .seg {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+}
+.help-topics {
+  display: grid;
+  gap: 8px;
+  animation: help-in 260ms var(--ease);
+}
+@keyframes help-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+.help details {
+  border-radius: var(--radius-s);
+  background: var(--paper);
 }
 .help summary {
   display: flex;
   align-items: center;
-  justify-content: space-between;
   gap: 12px;
-  min-height: 48px;
-  padding: 10px 16px;
+  min-height: 52px;
+  padding: 8px 14px 8px 10px;
   border-radius: var(--radius-s);
   font-weight: 600;
   list-style: none;
@@ -20,42 +70,91 @@
 .help summary::-webkit-details-marker {
   display: none;
 }
-.help svg {
+.help summary svg {
   flex: none;
-  width: 16px;
   fill: none;
-  stroke: var(--ink-2);
-  stroke-width: 2;
+  stroke: currentColor;
+  stroke-width: 1.8;
   stroke-linecap: round;
   stroke-linejoin: round;
+}
+.help-icon {
+  width: 34px;
+  height: 34px;
+  padding: 7px;
+  border-radius: 10px;
+  background: var(--label-2);
+  transition:
+    background-color 220ms var(--ease),
+    color 220ms var(--ease);
+}
+.help details[open] .help-icon {
+  background: var(--ink);
+  color: #fff;
+}
+.help-chevron {
+  width: 16px;
+  margin-left: auto;
+  color: var(--ink-2);
   transition: transform 220ms var(--ease);
 }
-.help details[open] svg {
+.help details[open] .help-chevron {
   transform: rotate(180deg);
 }
 .help-text {
   display: grid;
   gap: 10px;
-  padding: 0 16px 16px;
+  /* Lines up with the title, past the icon. */
+  padding: 0 16px 16px 56px;
   color: var(--ink-2);
   font-size: 0.9375rem;
   line-height: 1.45;
 }
-.help-text b,
-.help-keys dt {
+.help-text b {
   font-weight: 600;
   color: var(--ink);
 }
-.help-text ul {
+.help-key {
   display: grid;
-  gap: 6px;
-  list-style: none;
+  gap: 8px;
+  margin-left: -46px;
 }
-.help-keys {
+.help-key div {
   display: grid;
-  gap: 6px;
+  grid-template-columns: 5.25rem 1fr;
+  align-items: center;
+  gap: 12px;
 }
-.help-keys div {
-  display: grid;
-  grid-template-columns: 5.5rem 1fr;
+.help-key dt {
+  padding: 5px 0;
+  border-radius: 999px;
+  background: var(--tone);
+  color: #fff;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  text-align: center;
+}
+.help-key [data-tone="wrong"] {
+  --tone: var(--wrong);
+}
+.help-key [data-tone="learning"] {
+  --tone: var(--learning);
+}
+.help-key [data-tone="review"] {
+  --tone: var(--review);
+}
+.help-key [data-tone="new"] {
+  --tone: var(--new);
+}
+.help-key [data-tone="key"] {
+  --tone: var(--label-2);
+  border-radius: 8px;
+  color: var(--ink);
+}
+/* Done stays in reach however long the open topic is. */
+.help-foot {
+  position: sticky;
+  bottom: 0;
+  padding: 12px 16px 16px;
+  background: var(--label-2);
 }

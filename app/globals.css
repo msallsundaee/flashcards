@@ -964,11 +964,16 @@ label.row {
   max-height: calc(100dvh - 44px);
   border-radius: 26px 26px 0 0;
   overflow: auto;
+  /* A scroll bar would cut into the rounded corners; the content still scrolls. */
+  scrollbar-width: none;
   overscroll-behavior: contain;
   box-shadow: 0 -10px 44px rgb(0 0 0 / 0.3);
   transition:
     transform 460ms var(--ease),
     opacity 300ms var(--ease);
+}
+.dialog::-webkit-scrollbar {
+  display: none;
 }
 .dialog-backdrop[data-starting-style],
 .dialog-backdrop[data-ending-style] {

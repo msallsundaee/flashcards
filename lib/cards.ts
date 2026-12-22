@@ -95,4 +95,17 @@ export function ownCard(typed: NonNullable<Card["own"]>, id = `own-${Date.now()}
 }
 
 /** Band colours for a deck. Dark enough for white text, and none of the four that mean new, learning, review or wrong. */
-export const DECK_COLORS: Record<string, string> = { Black: "#1d1d1f", Purple: "#6d28d9", Pink: "#a21caf", Teal: "#0e7490", Brown: "#78471f", Slate: "#475569" };
+export const DECK_COLORS: Record<string, string> = {
+  Black: "#1d1d1f",
+  Slate: "#475569",
+  Navy: "#1e2f5c",
+  Purple: "#6d28d9",
+  Pink: "#a21caf",
+  Rose: "#be185d",
+  Maroon: "#7a1230",
+  Brown: "#78471f",
+  Gold: "#8f6200",
+  Olive: "#56611a",
+  Forest: "#14492f",
+  Teal: "#0e7490",
+};
