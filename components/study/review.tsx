@@ -274,7 +274,7 @@ function ReviewCard(props: {
           </div>
         )}
       </div>
-      <Dialog open={editing} onClose={() => setEditing(false)} label={`Edit card ${props.n}`}>
+      <Dialog open={editing} onClose={() => setEditing(false)} label={`Edit card ${props.n}`} keep>
         <Editor
           card={card}
           n={props.n}

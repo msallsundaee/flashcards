@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { DECK_COLORS } from "@/lib/cards";
+import { Confirm } from "../ui/confirm";
 import { Swatches } from "../ui/swatches";
 
 /** A folder's name and colour, for a new one or one there is. */
@@ -9,6 +10,14 @@ export function FolderForm({ title, save, start, taken = [], onSave, onClose, on
   const [name, setName] = useState(start?.name ?? "");
   const [color, setColor] = useState(start?.color ?? "Black");
   const used = taken.includes(name.trim());
+  const [deleting, setDeleting] = useState(false);
+  if (deleting && start && onDelete) {
+    return (
+      <Confirm title="Delete folder" yes="Delete" onYes={onDelete} onNo={() => setDeleting(false)}>
+        Delete the folder <b>{start.name}</b>? Any decks in it are kept and move back to the home page.
+      </Confirm>
+    );
+  }
   return (
     <section className="label">
       <div className="band band-ink" style={{ background: DECK_COLORS[color] }}>
@@ -40,7 +49,7 @@ export function FolderForm({ title, save, start, taken = [], onSave, onClose, on
           </button>
         </div>
         {onDelete && (
-          <button className="link" type="button" onClick={onDelete}>
+          <button className="link" type="button" onClick={() => setDeleting(true)}>
             Delete folder, keep its decks
           </button>
         )}

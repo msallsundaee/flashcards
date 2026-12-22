@@ -5,6 +5,7 @@ import type { Deck } from "@/lib/apkg";
 import { DECK_COLORS, breakdown } from "@/lib/cards";
 import { allowMore, today, type Settings } from "@/lib/store";
 import { Quiet, Rack, Resting } from "../illustrations/scenes";
+import { Confirm } from "../ui/confirm";
 import { Dialog } from "../ui/dialog";
 
 /** One deck on the home page. */
@@ -84,24 +85,9 @@ export function DeckLabel({ deck, index, settings, onOpen, onDelete }: { deck: D
       </div>
      </article>
       <Dialog open={confirming} onClose={() => setConfirming(false)} label="Delete deck">
-        <section className="label">
-          <div className="band band-ink">
-            <h2 className="band-state">Delete deck</h2>
-          </div>
-          <div className="dialog-body">
-            <p>
-              Delete <b>{deck.name}</b>? Its progress, notes and flags go with it. This cannot be undone.
-            </p>
-            <div className="dialog-actions">
-              <button className="btn btn-danger" onClick={onDelete}>
-                Delete
-              </button>
-              <button className="btn btn-line" data-focus onClick={() => setConfirming(false)}>
-                Keep
-              </button>
-            </div>
-          </div>
-        </section>
+        <Confirm title="Delete deck" yes="Delete" onYes={onDelete} onNo={() => setConfirming(false)}>
+          Delete <b>{deck.name}</b>{deck.cards.length > 0 && ` and its ${deck.cards.length} ${deck.cards.length === 1 ? "card" : "cards"}`}? Its progress, notes and flags go with it. This cannot be undone.
+        </Confirm>
       </Dialog>
     </li>
   );

@@ -8,6 +8,7 @@ import { loadEdits, loadProgress, saveEdits } from "@/lib/store";
 import { CardTools, Face, bandOf } from "../card/card";
 import { CardForm } from "../card/card-form";
 import { Editor } from "../card/editor";
+import { Confirm } from "../ui/confirm";
 import { Dialog } from "../ui/dialog";
 
 /** Every card of a deck in order, narrowed by words. Looking a card up never touches its schedule. */
@@ -90,28 +91,17 @@ export default function Browse({ deck, onExit, onCards }: { deck: Deck; onExit: 
       {open && (
         <Dialog open={showing !== null} onClose={() => setShowing(null)} label={`Card ${open.n}`} keep={showing === "editor"}>
           {showing === "delete" ? (
-            <section className="label">
-              <div className="band band-ink">
-                <h2 className="band-state">Delete card</h2>
-              </div>
-              <div className="dialog-body">
-                <p>Delete card {open.n}? This cannot be undone.</p>
-                <div className="dialog-actions">
-                  <button
-                    className="btn btn-danger"
-                    onClick={async () => {
-                      await saveCards((cards) => cards.filter((c) => c.id !== open.card.id));
-                      setShowing(null);
-                    }}
-                  >
-                    Delete
-                  </button>
-                  <button className="btn btn-line" data-focus onClick={() => setShowing("card")}>
-                    Keep
-                  </button>
-                </div>
-              </div>
-            </section>
+            <Confirm
+              title="Delete card"
+              yes="Delete"
+              onYes={async () => {
+                await saveCards((cards) => cards.filter((c) => c.id !== open.card.id));
+                setShowing(null);
+              }}
+              onNo={() => setShowing("card")}
+            >
+              Delete card {open.n}? This cannot be undone.
+            </Confirm>
           ) : showing === "editor" && open.card.own ? (
             <CardForm
               card={open.card}

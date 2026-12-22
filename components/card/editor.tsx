@@ -3,6 +3,7 @@
 import { useState } from "react";
 import type { Card } from "@/lib/apkg";
 import { plain, type Edit } from "@/lib/cards";
+import { Confirm } from "../ui/confirm";
 
 /** Correct the answer of a multiple-choice card and keep a note on any card. */
 export function Editor({ card, n, edit, onSave, onCancel }: { card: Card; n: number; edit: Edit | undefined; onSave: (e: Edit) => void; onCancel: () => void }) {
@@ -12,6 +13,24 @@ export function Editor({ card, n, edit, onSave, onCancel }: { card: Card; n: num
   const changed = !!quiz && [...answers].sort().join() !== [...quiz.answers].sort().join();
   const invalid = !!quiz && answers.length === 0;
 
+  const [asking, setAsking] = useState<"discard" | "restore" | null>(null);
+  const start = edit?.answers?.length ? edit.answers : (quiz?.answers ?? []);
+  const typed = note.trim() !== (edit?.note ?? "") || [...answers].sort().join() !== [...start].sort().join();
+
+  if (asking === "discard") {
+    return (
+      <Confirm title="Discard changes" yes="Discard" no="Keep editing" onYes={onCancel} onNo={() => setAsking(null)}>
+        Your changes to card {n} are not saved yet. Discard them?
+      </Confirm>
+    );
+  }
+  if (asking === "restore") {
+    return (
+      <Confirm title="Restore card" yes="Restore" onYes={() => onSave({ flag: edit?.flag })} onNo={() => setAsking(null)}>
+        Put card {n} back to its original? Your note and any answer fix on it are deleted. This cannot be undone.
+      </Confirm>
+    );
+  }
   return (
     <section className="label editor">
       <div className="band band-ink">
@@ -50,12 +69,12 @@ export function Editor({ card, n, edit, onSave, onCancel }: { card: Card; n: num
           <button className="btn btn-ink" type="submit" disabled={invalid}>
             Save
           </button>
-          <button className="btn btn-line" type="button" onClick={onCancel}>
+          <button className="btn btn-line" type="button" data-cancel onClick={() => (typed ? setAsking("discard") : onCancel())}>
             Cancel
           </button>
         </div>
         {(edit?.answers?.length || edit?.note) && (
-          <button className="link" type="button" onClick={() => onSave({ flag: edit?.flag })}>
+          <button className="link" type="button" onClick={() => setAsking("restore")}>
             Restore the original card
           </button>
         )}

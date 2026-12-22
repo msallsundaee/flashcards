@@ -3,6 +3,7 @@
 import "./deck.css";
 import { CardForm } from "../card/card-form";
 import { Quiet, Rack, Resting, Spotless, Tube } from "../illustrations/scenes";
+import { Confirm } from "../ui/confirm";
 import { Dialog } from "../ui/dialog";
 import { FolderField } from "../ui/folder-field";
 import { Swatches } from "../ui/swatches";
@@ -280,31 +281,18 @@ export default function DeckPage({ deck, folders, onBack, onOpen, onEdit, onCard
         <Share deck={deck} onClose={() => setSharing(false)} />
       </Dialog>
       <Dialog open={resetting} onClose={() => setResetting(false)} label="Reset progress">
-        <section className="label">
-          <div className="band band-ink">
-            <h2 className="band-state">Reset progress</h2>
-          </div>
-          <div className="dialog-body">
-            <p>
-              Start <b>{deck.name}</b> over? Every card goes back to new and the missed list is cleared. Your flags, notes and answer fixes stay. This cannot be undone.
-            </p>
-            <div className="dialog-actions">
-              <button
-                className="btn btn-danger"
-                onClick={() => {
-                  resetProgress(deck.id);
-                  setSaved(read());
-                  setResetting(false);
-                }}
-              >
-                Reset
-              </button>
-              <button className="btn btn-line" data-focus onClick={() => setResetting(false)}>
-                Keep
-              </button>
-            </div>
-          </div>
-        </section>
+        <Confirm
+          title="Reset progress"
+          yes="Reset"
+          onYes={() => {
+            resetProgress(deck.id);
+            setSaved(read());
+            setResetting(false);
+          }}
+          onNo={() => setResetting(false)}
+        >
+          Start <b>{deck.name}</b> over? Every card goes back to new and the missed list is cleared. Your flags, notes and answer fixes stay. This cannot be undone.
+        </Confirm>
       </Dialog>
       <Dialog open={renaming} onClose={() => setRenaming(false)} label="Edit deck">
         <section className="label">

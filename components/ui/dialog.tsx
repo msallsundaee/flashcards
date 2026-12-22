@@ -35,11 +35,16 @@ function useKeyboard(open: boolean) {
 }
 
 /** A pop-up over the page. Base UI's modal dialog brings Escape, outside-press dismissal, the focus trap, scroll lock and focus return. */
-export function Dialog({ open, onClose, label, keep, children }: { open: boolean; onClose: () => void; label: string; /** Holds typed text: a stray tap outside must not close it. */ keep?: boolean; children: ReactNode }) {
+export function Dialog({ open, onClose, label, keep, children }: { open: boolean; onClose: () => void; label: string; /** Holds typed text: a stray tap outside must not close it, and Escape presses its data-cancel button, which may ask first. */ keep?: boolean; children: ReactNode }) {
   const popup = useRef<HTMLDivElement>(null);
   useKeyboard(open);
+  const close = () => {
+    const cancel = keep && popup.current?.querySelector<HTMLElement>("[data-cancel]");
+    if (cancel) cancel.click();
+    else onClose();
+  };
   return (
-    <BaseDialog.Root open={open} disablePointerDismissal={keep} onOpenChange={(next) => !next && onClose()}>
+    <BaseDialog.Root open={open} disablePointerDismissal={keep} onOpenChange={(next) => !next && close()}>
       {/* The portal mounts on open and unmounts after the exit transition, so the content's state resets each time. */}
       <BaseDialog.Portal>
         <BaseDialog.Backdrop className="dialog-backdrop" />

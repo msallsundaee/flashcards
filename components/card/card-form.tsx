@@ -6,6 +6,7 @@ import { Toggle } from "@base-ui/react/toggle";
 import { ToggleGroup } from "@base-ui/react/toggle-group";
 import type { Card } from "@/lib/apkg";
 import { ownCard } from "@/lib/cards";
+import { Confirm } from "../ui/confirm";
 
 /** A phone photo is several megabytes; 1400px on the long side still zooms well and weighs a few hundred kilobytes. */
 async function shrink(file: File): Promise<string> {
@@ -73,6 +74,17 @@ export function CardForm({ card, onSave, onClose, onDelete }: { card?: Card; onS
     }
   }
 
+  const [discarding, setDiscarding] = useState(false);
+  const wrong = (list: string[]) => list.map((o) => o.trim()).filter(Boolean).join("\n");
+  const typed = q.trim() !== (card?.own?.q ?? "") || a.trim() !== (card?.own?.a ?? "") || image !== card?.own?.image || wrong(multiple ? others : []) !== wrong(card?.own?.others ?? []);
+
+  if (discarding) {
+    return (
+      <Confirm title={card ? "Discard changes" : "Discard card"} yes="Discard" no="Keep editing" onYes={onClose} onNo={() => setDiscarding(false)}>
+        {card ? "Your changes to this card are" : "This card is"} not saved yet. Discard {card ? "them" : "it"}?
+      </Confirm>
+    );
+  }
   return (
     <section className="label">
       <div className="band band-ink">
@@ -184,7 +196,7 @@ export function CardForm({ card, onSave, onClose, onDelete }: { card?: Card; onS
           <button className="btn btn-ink" type="submit" disabled={!ready}>
             Save card
           </button>
-          <button className="btn btn-line" type="button" onClick={onClose}>
+          <button className="btn btn-line" type="button" data-cancel onClick={() => (typed ? setDiscarding(true) : onClose())}>
             {added > 0 ? "Done" : "Cancel"}
           </button>
         </div>
