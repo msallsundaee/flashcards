@@ -348,6 +348,14 @@ select {
   font: inherit;
   font-size: 1rem;
 }
+select {
+  appearance: none;
+  padding-right: 40px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%231d1d1f' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 8l5 5 5-5'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 14px center;
+  background-size: 16px;
+}
 textarea {
   resize: vertical;
 }
@@ -962,9 +970,10 @@ label.row {
 }
 .dialog {
   position: fixed;
-  inset: auto 0 0;
+  /* On the bottom edge, or on top of the keyboard when one is up (ui/dialog.tsx sets these). */
+  inset: auto 0 var(--covered, 0px);
   z-index: 11;
-  max-height: calc(100dvh - 44px);
+  max-height: calc(var(--seen, 100dvh) - 44px);
   border-radius: 26px 26px 0 0;
   overflow: auto;
   /* A scroll bar would cut into the rounded corners; the content still scrolls. */
@@ -973,7 +982,12 @@ label.row {
   box-shadow: 0 -10px 44px rgb(0 0 0 / 0.3);
   transition:
     transform 460ms var(--ease),
-    opacity 300ms var(--ease);
+    opacity 300ms var(--ease),
+    bottom 220ms var(--ease);
+}
+/* A field brought into view above the keyboard keeps some air around it. */
+.dialog :is(input, textarea, select) {
+  scroll-margin-block: 20px;
 }
 .dialog::-webkit-scrollbar {
   display: none;
@@ -996,9 +1010,9 @@ label.row {
 }
 @media (min-width: 600px) {
   .dialog {
-    inset: 50% auto auto 50%;
+    inset: var(--middle, 50%) auto auto 50%;
     width: min(520px, calc(100vw - 48px));
-    max-height: calc(100dvh - 48px);
+    max-height: calc(var(--seen, 100dvh) - 48px);
     border-radius: 24px;
     translate: -50% -50%;
     box-shadow: 0 30px 80px -20px rgb(0 0 0 / 0.55);
