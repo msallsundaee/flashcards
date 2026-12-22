@@ -20,10 +20,13 @@ const PARTS = [
 
 type Row = { id: string; n: number; text: string; times?: number };
 
-export default function DeckPage({ deck, onBack, onOpen, onEdit, onCards }: { deck: Deck; onBack: () => void; onOpen: (query: string) => void; onEdit: (name: string, color: string | undefined) => void; onCards: (cards: Card[]) => Promise<Deck> }) {
+export default function DeckPage({ deck, folders, onBack, onOpen, onEdit, onCards }: { deck: Deck; /** Every folder in use. */ folders: string[]; onBack: () => void; onOpen: (query: string) => void; onEdit: (name: string, color: string | undefined, folder: string | undefined) => void; onCards: (cards: Card[]) => Promise<Deck> }) {
   const [renaming, setRenaming] = useState(false);
   const [name, setName] = useState(deck.name);
   const [color, setColor] = useState(deck.color ?? "Black");
+  const [folder, setFolder] = useState(deck.folder ?? "");
+  // null while an existing folder (or none) is chosen; the typed name otherwise.
+  const [newFolder, setNewFolder] = useState<string | null>(null);
   // How many cards to study this session: all that are waiting, a preset, or a typed number.
   const [{ choice, size }, setSession] = useState(loadSession);
   const pickSession = (next: { choice: string; size: string }) => {
@@ -84,6 +87,8 @@ export default function DeckPage({ deck, onBack, onOpen, onEdit, onCards }: { de
           onClick={() => {
             setName(deck.name);
             setColor(deck.color ?? "Black");
+            setFolder(deck.folder ?? "");
+            setNewFolder(null);
             setRenaming(true);
           }}
         >
@@ -312,7 +317,7 @@ export default function DeckPage({ deck, onBack, onOpen, onEdit, onCards }: { de
             onSubmit={(e) => {
               e.preventDefault();
               if (!name.trim()) return;
-              onEdit(name.trim(), color === "Black" ? undefined : color);
+              onEdit(name.trim(), color === "Black" ? undefined : color, (newFolder ?? folder).trim() || undefined);
               setRenaming(false);
             }}
           >
@@ -320,6 +325,24 @@ export default function DeckPage({ deck, onBack, onOpen, onEdit, onCards }: { de
               Deck name
               <input type="text" value={name} maxLength={60} data-focus onChange={(e) => setName(e.target.value)} />
             </label>
+            <label className="field">
+              Folder
+              <select value={newFolder === null ? `in:${folder}` : "new"} onChange={(e) => (e.target.value === "new" ? setNewFolder("") : (setNewFolder(null), setFolder(e.target.value.slice(3))))}>
+                <option value="in:">None</option>
+                {folders.map((f) => (
+                  <option key={f} value={`in:${f}`}>
+                    {f}
+                  </option>
+                ))}
+                <option value="new">New folder…</option>
+              </select>
+            </label>
+            {newFolder !== null && (
+              <label className="field">
+                New folder name
+                <input type="text" value={newFolder} maxLength={40} autoFocus onChange={(e) => setNewFolder(e.target.value)} />
+              </label>
+            )}
             <fieldset>
               <legend>Color</legend>
               <div className="swatches">

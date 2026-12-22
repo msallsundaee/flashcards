@@ -105,9 +105,9 @@ const TABS: Record<string, Topic[]> = {
       body: <p>Open the deck and tap Share. Copy a link to send, or export a file, which your classmate opens with Add deck, then Import a file. Decks with pictures or very many cards need the file. Your progress, notes and flags are never included.</p>,
     },
     {
-      title: "Rename or recolor a deck",
+      title: "Rename, recolor or file a deck",
       icon: "M10 3.5c3 3.4 4.5 5.8 4.5 8a4.5 4.5 0 0 1-9 0c0-2.2 1.5-4.6 4.5-8z",
-      body: <p>Open the deck and tap the pencil at the top.</p>,
+      body: <p>Open the deck and tap the pencil at the top. There you can also put it in a folder. A folder goes away when its last deck leaves; the decks are never deleted with it.</p>,
     },
     {
       title: "Start a deck over",

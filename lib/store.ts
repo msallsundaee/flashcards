@@ -50,7 +50,7 @@ export async function syncBuiltIn(have: Deck[]): Promise<Deck[]> {
     // Read again after the download: the user may have added a card meanwhile.
     const old = (await listDecks()).find((d) => d.id === m.id);
     // A name the user gave the deck, and cards they wrote in it, survive a new version of its cards.
-    const deck = { ...fresh, cards: [...fresh.cards, ...(old?.cards.filter((c) => c.own) ?? [])], name: old?.renamed ? old.name : m.name, renamed: old?.renamed, color: old?.color, version: m.version };
+    const deck = { ...fresh, cards: [...fresh.cards, ...(old?.cards.filter((c) => c.own) ?? [])], name: old?.renamed ? old.name : m.name, renamed: old?.renamed, color: old?.color, folder: old?.folder, version: m.version };
     await saveDeck(deck);
     out.splice(0, out.length, ...out.filter((d) => d.id !== m.id), deck);
   }
@@ -58,8 +58,8 @@ export async function syncBuiltIn(have: Deck[]): Promise<Deck[]> {
   return (await listDecks()).sort((a, b) => Number(b.builtIn) - Number(a.builtIn) || a.name.localeCompare(b.name));
 }
 
-export async function editDeck(deck: Deck, name: string, color: string | undefined): Promise<Deck> {
-  const next = { ...deck, name, color, renamed: deck.renamed || name !== deck.name };
+export async function editDeck(deck: Deck, name: string, color: string | undefined, folder: string | undefined): Promise<Deck> {
+  const next = { ...deck, name, color, folder, renamed: deck.renamed || name !== deck.name };
   await saveDeck(next);
   return next;
 }

@@ -11,6 +11,7 @@ import Review from "./study/review";
 import { Help } from "./home/help";
 import Study from "./study/study";
 import { DeckLabel } from "./home/deck-label";
+import { Folder } from "./home/folder";
 import { Greeting } from "./home/greeting";
 import { SettingsPanel } from "./home/settings";
 import { SharedDeck } from "./home/shared-deck";
@@ -131,6 +132,7 @@ export default function App() {
   }
 
   const params = new URLSearchParams(search);
+  const folders = [...new Set(decks?.flatMap((d) => d.folder ?? []))].sort((a, b) => a.localeCompare(b));
   const open = decks?.find((d) => d.id === params.get("deck"));
   if (open) {
     const home = `deck=${encodeURIComponent(open.id)}`;
@@ -148,16 +150,50 @@ export default function App() {
       <DeckPage
         key={open.id}
         deck={open}
+        folders={folders}
         onBack={() => leave("")}
         onOpen={(query) => go(`${home}&${query}`)}
         onCards={saveCards}
-        onEdit={async (name, color) => {
-          const next = await editDeck(open, name, color);
+        onEdit={async (name, color, folder) => {
+          const next = await editDeck(open, name, color, folder);
           setDecks((d) => d?.map((x) => (x.id === next.id ? next : x)) ?? null);
         }}
       />
     );
   }
+
+  const label = (deck: Deck, index: number) =>
+    settings && (
+      <DeckLabel
+        key={`${deck.id}:${settings.newPerDay}`}
+        index={index}
+        deck={deck}
+        settings={settings}
+        onOpen={(query) => go(`deck=${encodeURIComponent(deck.id)}${query ? `&${query}` : ""}`)}
+        onDelete={async () => {
+          await deleteDeck(deck.id);
+          setDecks((d) => d?.filter((x) => x.id !== deck.id) ?? null);
+        }}
+      />
+    );
+
+  const folder = folders.find((f) => f === params.get("folder"));
+  if (folder)
+    return (
+      <main className="shelf folder-page">
+        <header className="study-head">
+          <button className="icon-btn" onClick={() => leave("")} aria-label="Back to decks">
+            <svg viewBox="0 0 20 20" aria-hidden="true">
+              <path d="M12 4l-6 6 6 6" />
+            </svg>
+          </button>
+          <div className="study-title">
+            <h1>{folder}</h1>
+          </div>
+        </header>
+        <ul className="shelf-list">{decks!.filter((d) => d.folder === folder).map(label)}</ul>
+      </main>
+    );
 
   return (
     <main className="shelf">
@@ -271,19 +307,10 @@ export default function App() {
 
       <ul className="shelf-list">
         {settings &&
-          decks?.map((deck, index) => (
-            <DeckLabel
-              key={`${deck.id}:${settings.newPerDay}`}
-              index={index}
-              deck={deck}
-              settings={settings}
-              onOpen={(query) => go(`deck=${encodeURIComponent(deck.id)}${query ? `&${query}` : ""}`)}
-              onDelete={async () => {
-                await deleteDeck(deck.id);
-                setDecks((d) => d?.filter((x) => x.id !== deck.id) ?? null);
-              }}
-            />
+          folders.map((name, index) => (
+            <Folder key={`${name}:${settings.newPerDay}`} name={name} index={index} decks={decks!.filter((d) => d.folder === name)} settings={settings} onOpen={() => go(`folder=${encodeURIComponent(name)}`)} />
           ))}
+        {decks?.filter((d) => !d.folder).map((deck, i) => label(deck, folders.length + i))}
         {(!decks || reading) && !error && (
           <li className="label deck is-loading" aria-busy="true">
             <div className="band band-ink">
