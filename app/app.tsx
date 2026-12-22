@@ -7,6 +7,7 @@ import { createDeck, deleteDeck, importFile, listDecks, loadSettings, editDeck, 
 import Browse from "./browse";
 import DeckPage from "./deck";
 import Drill from "./drill";
+import { Help } from "./help";
 import Study from "./study";
 import { Switch } from "@base-ui/react/switch";
 import { Toggle } from "@base-ui/react/toggle";
@@ -45,6 +46,7 @@ export default function App() {
   const [reading, setReading] = useState<string | null>(null);
   const [settings, setSettings] = useState<Settings | null>(null);
   const [showSettings, setShowSettings] = useState(false);
+  const [showHelp, setShowHelp] = useState(false);
   const [addingDeck, setAddingDeck] = useState(false);
   const [deckName, setDeckName] = useState("");
   const { theme, setTheme, resolvedTheme } = useTheme();
@@ -144,6 +146,11 @@ export default function App() {
             <circle cx="7" cy="14" r="2.5" />
           </svg>
         </button>
+        <button className="icon-btn" onClick={() => setShowHelp(true)} aria-label="Help center" aria-haspopup="dialog">
+          <svg viewBox="0 0 20 20" aria-hidden="true">
+            <path d="M7 7.4a3 3 0 1 1 4.4 2.7c-.9.5-1.4 1-1.4 2.1M10 15.6v.1" />
+          </svg>
+        </button>
       </header>
       {settings && <Hello key={`${decks?.length ?? "loading"}:${settings.newPerDay}`} decks={decks} settings={settings} />}
 
@@ -160,6 +167,9 @@ export default function App() {
         <input ref={fileInput} type="file" accept=".apkg" hidden onChange={(e) => upload(e.target.files?.[0])} />
       </header>
 
+      <Dialog open={showHelp} onClose={() => setShowHelp(false)} label="Help center">
+        <Help onClose={() => setShowHelp(false)} />
+      </Dialog>
       <Dialog open={addingDeck} onClose={() => setAddingDeck(false)} label="Add deck">
         <section className="label">
           <div className="band band-ink">

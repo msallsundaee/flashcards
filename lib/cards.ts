@@ -90,7 +90,7 @@ export function ownCard(typed: NonNullable<Card["own"]>, id = `own-${Date.now()}
   const card: Card = { id, front: asHtml(q), back: asHtml(a), own: { q, a, others } };
   if (!others.length) return card;
   const at = Math.floor(random() * (others.length + 1));
-  const options = [...others.slice(0, at), a, ...others.slice(at)].map((text, i) => ({ key: String.fromCharCode(65 + i), html: asHtml(text) }));
+  const options = [...others.slice(0, at), a, ...others.slice(at)].map((text, i) => ({ key: String.fromCharCode(97 + i), html: asHtml(text) }));
   return { ...card, quiz: { prompt: card.front, options, answers: [options[at].key], extra: "", source: "Your card" } };
 }
 

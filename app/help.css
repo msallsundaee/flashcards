@@ -1,0 +1,61 @@
+/* The help center: a grouped list of topics that open in place. */
+.help {
+  outline: none;
+}
+.help details + details {
+  border-top: 1px solid var(--rule);
+}
+.help summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 48px;
+  padding: 10px 16px;
+  border-radius: var(--radius-s);
+  font-weight: 600;
+  list-style: none;
+  cursor: pointer;
+}
+.help summary::-webkit-details-marker {
+  display: none;
+}
+.help svg {
+  flex: none;
+  width: 16px;
+  fill: none;
+  stroke: var(--ink-2);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform 220ms var(--ease);
+}
+.help details[open] svg {
+  transform: rotate(180deg);
+}
+.help-text {
+  display: grid;
+  gap: 10px;
+  padding: 0 16px 16px;
+  color: var(--ink-2);
+  font-size: 0.9375rem;
+  line-height: 1.45;
+}
+.help-text b,
+.help-keys dt {
+  font-weight: 600;
+  color: var(--ink);
+}
+.help-text ul {
+  display: grid;
+  gap: 6px;
+  list-style: none;
+}
+.help-keys {
+  display: grid;
+  gap: 6px;
+}
+.help-keys div {
+  display: grid;
+  grid-template-columns: 5.5rem 1fr;
+}
