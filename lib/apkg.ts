@@ -35,18 +35,29 @@ function loadSql() {
 
 const MIME: Record<string, string> = { png: "image/png", jpg: "image/jpeg", jpeg: "image/jpeg", gif: "image/gif", webp: "image/webp", svg: "image/svg+xml" };
 
-/** Card HTML comes from a file, so strip anything that can run code or restyle the app, and inline the deck's own images. */
+// Card HTML comes from a file anyone could have made, so only plain formatting gets through. Dropped whole: code, foreign
+// content, and tags whose inside a second parse reads differently, which is how hidden scripts get past a filter.
+const DROP = "script,style,iframe,object,embed,link,meta,base,svg,math,template,noscript,noembed,noframes,xmp,plaintext,textarea,select,title,audio,video,input,button";
+const TAGS = new Set("a abbr b big blockquote br caption center code col colgroup dd del div dl dt em figcaption figure font h1 h2 h3 h4 h5 h6 hr i img ins kbd li mark ol p pre q rp rt ruby s section small span strike strong sub sup table tbody td tfoot th thead tr tt u ul var wbr".split(" "));
+const ATTRS = new Set("class src alt href title colspan rowspan width height align valign color dir lang start value".split(" "));
+
+/** Keep a card's formatting, drop anything that can run code or restyle the app, and inline the deck's own images. */
 export function cleanHtml(html: string, media: (name: string) => string | undefined): string {
   const doc = new DOMParser().parseFromString(html.replace(/\[sound:[^\]]*\]/g, ""), "text/html");
-  doc.querySelectorAll("script,style,iframe,object,embed,link,meta,base,form").forEach((el) => el.remove());
+  doc.querySelectorAll(DROP).forEach((el) => el.remove());
+  const notes = doc.createTreeWalker(doc.body, NodeFilter.SHOW_COMMENT);
+  const comments: Node[] = [];
+  while (notes.nextNode()) comments.push(notes.currentNode);
+  comments.forEach((c) => c.parentNode?.removeChild(c));
   doc.body.querySelectorAll("*").forEach((el) => {
+    // An unknown tag goes, its text stays.
+    if (!TAGS.has(el.localName)) return el.replaceWith(...el.childNodes);
     for (const a of [...el.attributes]) {
-      const link = a.name === "href" || a.name === "xlink:href" || a.name === "action" || a.name === "formaction";
-      if (/^on/i.test(a.name) || a.name === "style" || /^\s*javascript:/i.test(a.value) || (link && !/^(https?:|mailto:|#)/i.test(a.value))) el.removeAttribute(a.name);
+      if (!ATTRS.has(a.name) || (a.name === "href" && !/^(https?:|mailto:)/i.test(a.value)) || (a.name === "src" && el.localName !== "img")) el.removeAttribute(a.name);
     }
     if (el instanceof HTMLImageElement) {
       const src = el.getAttribute("src") ?? "";
-      if (!/^(https?:|data:)/i.test(src)) {
+      if (!/^(https?:|data:image\/)/i.test(src)) {
         const url = media(decodeURIComponent(src));
         if (url) el.setAttribute("src", url);
         else el.remove();

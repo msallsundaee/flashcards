@@ -22,6 +22,15 @@ test("a shared deck arrives whole, with answer fixes applied and nothing persona
   assert.match(got.cards[0].front, /<img src="data:image\/jpeg;base64,AAAA"/);
 });
 
+test("an answer fixed on an own card stays fixed when the receiver edits or passes it on", () => {
+  const card = ownCard({ q: "q", a: "x", others: ["y", "z"] }, "1", () => 0.5);
+  const send = (answers: string[]) => unpackDeck(packDeck({ ...deck, cards: [card] }, { "1": { answers } }), "new", clean).cards[0];
+  assert.deepEqual(send(["a"]).own, { q: "q", a: "y", others: ["x", "z"], image: undefined });
+  // Two right answers cannot be typed in the card form, so it arrives as a plain quiz card.
+  assert.equal(send(["a", "b"]).own, undefined);
+  assert.deepEqual(send(["a", "b"]).quiz?.answers, ["a", "b"]);
+});
+
 test("a shared file is not trusted", () => {
   assert.throws(() => unpackDeck("nope", "x", clean), /not a deck/);
   assert.throws(() => unpackDeck('{"app":"other","cards":[]}', "x", clean), /not a deck/);

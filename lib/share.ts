@@ -2,9 +2,19 @@
 import type { Card, Deck } from "./apkg";
 import { DECK_COLORS, ownCard, type Edits } from "./cards.ts";
 
+/** What was typed on an own card, with an answer fixed while studying put in as the right one. Null when it cannot be said that way. */
+function typed({ own, quiz }: Card, fix: string[] | undefined): Card["own"] | null {
+  if (!own || !quiz || !fix?.length) return own;
+  if (fix.length > 1) return null;
+  const at = quiz.options.findIndex((o) => o.key === quiz.answers[0]);
+  const choices = [...own.others.slice(0, at), own.a, ...own.others.slice(at)];
+  const right = quiz.options.findIndex((o) => o.key === fix[0]);
+  return choices[right] ? { ...own, a: choices[right], others: choices.filter((_, i) => i !== right) } : null;
+}
+
 /** The sender's answer fixes travel as the right answers, so a corrected deck arrives corrected. */
 export function packDeck(deck: Deck, edits: Edits): string {
-  const cards = deck.cards.map((c) => (c.quiz && edits[c.id]?.answers?.length ? { ...c, quiz: { ...c.quiz, answers: edits[c.id].answers } } : c));
+  const cards = deck.cards.map((c) => (c.quiz && edits[c.id]?.answers?.length ? { ...c, own: typed(c, edits[c.id].answers), quiz: { ...c.quiz, answers: edits[c.id].answers } } : c));
   return JSON.stringify({ app: "flashcardx", v: 1, name: deck.name, color: deck.color, cards });
 }
 
@@ -44,16 +54,10 @@ const through = async (bytes: Uint8Array<ArrayBuffer>, step: CompressionStream |
 export async function packLink(deck: Deck, edits: Edits): Promise<string | null> {
   if (deck.builtIn) return `/?deck=${encodeURIComponent(deck.id)}`;
   const k: string[][] = [];
-  for (const { id, own, quiz } of deck.cards) {
+  for (const card of deck.cards) {
+    const own = typed(card, edits[card.id]?.answers);
     if (!own || own.image) return null;
-    const at = quiz?.options.findIndex((o) => o.key === quiz.answers[0]) ?? 0;
-    const choices = [...own.others.slice(0, at), own.a, ...own.others.slice(at)];
-    // An answer fixed while studying: the link carries the fixed one as the right answer.
-    const fix = quiz && edits[id]?.answers;
-    if (fix && fix.length > 1) return null;
-    const right = quiz && fix?.length ? quiz.options.findIndex((o) => o.key === fix[0]) : at;
-    if (!choices[right]) return null;
-    k.push([own.q, choices[right], ...choices.filter((_, i) => i !== right)]);
+    k.push([own.q, own.a, ...own.others]);
   }
   const bytes = await through(new TextEncoder().encode(JSON.stringify({ n: deck.name, c: deck.color, k })), new CompressionStream("deflate-raw"));
   let bin = "";

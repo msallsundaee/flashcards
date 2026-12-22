@@ -16,9 +16,11 @@ function db(): Promise<IDBDatabase> {
 async function tx<T>(mode: IDBTransactionMode, run: (s: IDBObjectStore) => IDBRequest<T>): Promise<T> {
   const d = await db();
   return new Promise((resolve, reject) => {
-    const req = run(d.transaction("decks", mode).objectStore("decks"));
-    req.onsuccess = () => resolve(req.result);
-    req.onerror = () => reject(req.error);
+    const t = d.transaction("decks", mode);
+    const req = run(t.objectStore("decks"));
+    // Only a finished transaction is saved: a full device can still refuse it after the request succeeds.
+    t.oncomplete = () => resolve(req.result);
+    t.onabort = () => reject(t.error);
   });
 }
 
@@ -58,11 +60,26 @@ export async function syncBuiltIn(have: Deck[]): Promise<Deck[]> {
   return (await listDecks()).sort((a, b) => Number(b.builtIn) - Number(a.builtIn) || a.name.localeCompare(b.name));
 }
 
-export async function editDeck(deck: Deck, name: string, color: string | undefined, folder: string | undefined): Promise<Deck> {
-  const next = { ...deck, name, color, folder, renamed: deck.renamed || name !== deck.name };
-  await saveDeck(next);
-  return next;
+/** Change a deck as it is stored now, not as this tab last saw it: another tab may have added cards since. */
+export async function updateDeck(id: string, change: (deck: Deck) => Deck): Promise<Deck> {
+  const d = await db();
+  return new Promise((resolve, reject) => {
+    const t = d.transaction("decks", "readwrite");
+    const store = t.objectStore("decks");
+    const got: IDBRequest<Deck | undefined> = store.get(id);
+    let next: Deck;
+    got.onsuccess = () => {
+      if (!got.result) return t.abort();
+      next = change(got.result);
+      store.put(next);
+    };
+    t.oncomplete = () => resolve(next);
+    t.onabort = () => reject(t.error ?? new Error("That deck is no longer on this device."));
+  });
 }
+
+export const editDeck = (id: string, name: string, color: string | undefined, folder: string | undefined) =>
+  updateDeck(id, (deck) => ({ ...deck, name, color, folder, renamed: deck.renamed || name !== deck.name }));
 
 /** An empty deck to write cards in. */
 export async function createDeck(name: string, folder?: string): Promise<Deck> {

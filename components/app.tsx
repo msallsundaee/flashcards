@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useTheme } from "next-themes";
 import type { Deck } from "@/lib/apkg";
 import { unpackLink } from "@/lib/share";
-import { createDeck, deleteDeck, editDeck, importFile, listDecks, loadFolders, loadSettings, saveDeck, saveFolders, saveSettings, syncBuiltIn, type Settings } from "@/lib/store";
+import { createDeck, deleteDeck, editDeck, importFile, listDecks, loadFolders, loadSettings, saveDeck, saveFolders, saveSettings, syncBuiltIn, updateDeck, type Settings } from "@/lib/store";
 import Browse from "./deck/browse";
 import DeckPage from "./deck/deck-page";
 import Review from "./study/review";
@@ -116,7 +116,9 @@ export default function App() {
     return () => window.removeEventListener("hashchange", read);
   }, []);
 
-  function keepFolders(next: Record<string, string>) {
+  // Starts from what is stored: another tab, or an import that took a while, may have changed it.
+  function keepFolders(change: (folders: Record<string, string>) => Record<string, string>) {
+    const next = change(loadFolders());
     saveFolders(next);
     setFolderColors(next);
   }
@@ -128,8 +130,8 @@ export default function App() {
     try {
       const added = await importFile(file);
       const into = importInto.current;
-      const deck = into ? await editDeck(added, added.name, added.color, into) : added;
-      if (into) keepFolders({ [into]: "Black", ...folderColors });
+      const deck = into ? await updateDeck(added.id, (d) => ({ ...d, folder: into })) : added;
+      if (into) keepFolders((all) => ({ [into]: "Black", ...all }));
       setDecks((d) => [...(d ?? []), deck]);
     } catch (e) {
       setError((e as Error).message || "That file could not be read.");
@@ -152,9 +154,8 @@ export default function App() {
   if (open) {
     const home = `deck=${encodeURIComponent(open.id)}`;
     const mode = params.get("mode");
-    const saveCards = async (cards: Deck["cards"]) => {
-      const next = { ...open, cards };
-      await saveDeck(next);
+    const saveCards = async (change: (cards: Deck["cards"]) => Deck["cards"]) => {
+      const next = await updateDeck(open.id, (d) => ({ ...d, cards: change(d.cards) }));
       setDecks((d) => d?.map((x) => (x.id === next.id ? next : x)) ?? null);
       return next;
     };
@@ -170,8 +171,8 @@ export default function App() {
         onOpen={(query) => go(`${home}&${query}`)}
         onCards={saveCards}
         onEdit={async (name, color, folder) => {
-          const next = await editDeck(open, name, color, folder);
-          if (folder) keepFolders({ [folder]: "Black", ...folderColors });
+          const next = await editDeck(open.id, name, color, folder);
+          if (folder) keepFolders((all) => ({ [folder]: "Black", ...all }));
           setDecks((d) => d?.map((x) => (x.id === next.id ? next : x)) ?? null);
         }}
       />
@@ -221,7 +222,7 @@ export default function App() {
             setAddingDeck(false);
             try {
               const deck = await createDeck(name, into || undefined);
-              if (into) keepFolders({ [into]: "Black", ...folderColors });
+              if (into) keepFolders((all) => ({ [into]: "Black", ...all }));
               setDecks((d) => [...(d ?? []), deck]);
               go(`deck=${encodeURIComponent(deck.id)}`);
             } catch {
@@ -242,14 +243,17 @@ export default function App() {
     const inside = decks!.filter((d) => d.folder === folder);
     // Move every deck in it: to its new name, or out.
     const move = async (to: string | undefined) => {
-      const moved = await Promise.all(inside.map((d) => editDeck(d, d.name, d.color, to)));
+      const results = await Promise.allSettled(inside.map((d) => updateDeck(d.id, (now) => ({ ...now, folder: to }))));
+      // One that failed (deleted in another tab, say) stays as it was.
+      const moved = results.flatMap((r) => (r.status === "fulfilled" ? [r.value] : []));
       setDecks((all) => all?.map((d) => moved.find((m) => m.id === d.id) ?? d) ?? null);
     };
-    const others = Object.fromEntries(Object.entries(folderColors).filter(([name]) => name !== folder));
+    const without = (all: Record<string, string>) => Object.fromEntries(Object.entries(all).filter(([name]) => name !== folder));
     return (
       <FolderPage
         name={folder}
         color={folderColors[folder]}
+        taken={folders.filter((f) => f !== folder)}
         empty={!inside.length && !reading}
         onBack={() => leave("")}
         onAdd={() => setAddingDeck(true)}
@@ -260,11 +264,11 @@ export default function App() {
             window.history.replaceState(window.history.state, "", `?folder=${encodeURIComponent(name)}`);
             window.dispatchEvent(new PopStateEvent("popstate"));
           }
-          keepFolders({ ...others, [name]: color });
+          keepFolders((all) => ({ ...without(all), [name]: color }));
         }}
         onDelete={async () => {
           await move(undefined);
-          keepFolders(others);
+          keepFolders(without);
           leave("");
         }}
       >
@@ -346,7 +350,7 @@ export default function App() {
           onSave={(name, color) => {
             setAddingFolder(false);
             // A name already in use opens that folder as it is.
-            keepFolders({ [name]: color, ...folderColors });
+            keepFolders((all) => ({ [name]: color, ...all }));
             go(`folder=${encodeURIComponent(name)}`);
           }}
         />
@@ -363,7 +367,7 @@ export default function App() {
       <ul className="shelf-list">
         {settings &&
           folders.map((name, index) => (
-            <Folder key={`${name}:${settings.newPerDay}`} name={name} color={folderColors[name]} index={index} decks={decks!.filter((d) => d.folder === name)} settings={settings} onOpen={() => go(`folder=${encodeURIComponent(name)}`)} />
+            <Folder key={`${name}:${settings.newPerDay}:${decks!.filter((d) => d.folder === name).length}`} name={name} color={folderColors[name]} index={index} decks={decks!.filter((d) => d.folder === name)} settings={settings} onOpen={() => go(`folder=${encodeURIComponent(name)}`)} />
           ))}
         {decks?.filter((d) => !d.folder).map((deck, i) => label(deck, folders.length + i))}
         {loading}

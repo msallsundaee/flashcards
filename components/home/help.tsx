@@ -80,7 +80,7 @@ const TABS: Record<string, Topic[]> = {
     {
       title: "Fix an answer or add a note",
       icon: "M4 16l.8-3.4 8.6-8.6 2.6 2.6-8.6 8.6zM11.6 5.8l2.6 2.6",
-      body: <p>Tap Edit on the card. Correct the right answer, or write a note that shows after you answer. You can restore the original at any time.</p>,
+      body: <p>Tap Edit on the card. Correct the right answer, or write a note that shows after you answer. You can restore the original at any time. On a card you wrote yourself, add the note while studying or reviewing.</p>,
     },
     {
       title: "Make your own cards",

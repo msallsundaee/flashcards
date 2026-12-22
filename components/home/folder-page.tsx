@@ -6,7 +6,7 @@ import { Dialog } from "../ui/dialog";
 import { FolderForm } from "./folder-form";
 
 /** The decks of one folder, and where the folder itself is changed. */
-export function FolderPage({ name, color, empty, onBack, onAdd, onEdit, onDelete, children }: { name: string; color: string | undefined; empty: boolean; onBack: () => void; onAdd: () => void; onEdit: (name: string, color: string) => void; onDelete: () => void; children: ReactNode }) {
+export function FolderPage({ name, color, taken, empty, onBack, onAdd, onEdit, onDelete, children }: { name: string; color: string | undefined; taken: string[]; empty: boolean; onBack: () => void; onAdd: () => void; onEdit: (name: string, color: string) => void; onDelete: () => void; children: ReactNode }) {
   const [editing, setEditing] = useState(false);
   return (
     <main className="shelf folder-page">
@@ -47,6 +47,7 @@ export function FolderPage({ name, color, empty, onBack, onAdd, onEdit, onDelete
           title="Edit folder"
           save="Save"
           start={{ name, color: color ?? "Black" }}
+          taken={taken}
           onClose={() => setEditing(false)}
           onDelete={onDelete}
           onSave={(next, c) => {

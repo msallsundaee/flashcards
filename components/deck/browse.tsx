@@ -11,7 +11,7 @@ import { Editor } from "../card/editor";
 import { Dialog } from "../ui/dialog";
 
 /** Every card of a deck in order, narrowed by words. Looking a card up never touches its schedule. */
-export default function Browse({ deck, onExit, onCards }: { deck: Deck; onExit: () => void; onCards: (cards: Card[]) => Promise<Deck> }) {
+export default function Browse({ deck, onExit, onCards }: { deck: Deck; onExit: () => void; onCards: (change: (cards: Card[]) => Card[]) => Promise<Deck> }) {
   const list = (cards: Card[]) => {
     const progress = loadProgress(deck.id);
     return cards.map((card, i) => {
@@ -41,8 +41,8 @@ export default function Browse({ deck, onExit, onCards }: { deck: Deck; onExit: 
     saveEdits(deck.id, all);
     setEdits(all);
   }
-  async function saveCards(cards: Card[]) {
-    setRows(list((await onCards(cards)).cards));
+  async function saveCards(change: (cards: Card[]) => Card[]) {
+    setRows(list((await onCards(change)).cards));
   }
 
   return (
@@ -100,7 +100,7 @@ export default function Browse({ deck, onExit, onCards }: { deck: Deck; onExit: 
                   <button
                     className="btn btn-danger"
                     onClick={async () => {
-                      await saveCards(deck.cards.filter((c) => c.id !== open.card.id));
+                      await saveCards((cards) => cards.filter((c) => c.id !== open.card.id));
                       setShowing(null);
                     }}
                   >
@@ -116,7 +116,7 @@ export default function Browse({ deck, onExit, onCards }: { deck: Deck; onExit: 
             <CardForm
               card={open.card}
               onSave={async (card) => {
-                await saveCards(deck.cards.map((c) => (c.id === card.id ? card : c)));
+                await saveCards((cards) => cards.map((c) => (c.id === card.id ? card : c)));
                 // The letters may have moved, so an old answer fix no longer points at the right one.
                 if (edit?.answers) save({ ...edit, answers: undefined });
                 setShowing("card");

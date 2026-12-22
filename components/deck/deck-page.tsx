@@ -22,7 +22,7 @@ const PARTS = [
 
 type Row = { id: string; n: number; text: string; times?: number };
 
-export default function DeckPage({ deck, folders, onBack, onOpen, onEdit, onCards }: { deck: Deck; /** Every folder in use. */ folders: string[]; onBack: () => void; onOpen: (query: string) => void; onEdit: (name: string, color: string | undefined, folder: string | undefined) => void; onCards: (cards: Card[]) => Promise<Deck> }) {
+export default function DeckPage({ deck, folders, onBack, onOpen, onEdit, onCards }: { deck: Deck; /** Every folder in use. */ folders: string[]; onBack: () => void; onOpen: (query: string) => void; onEdit: (name: string, color: string | undefined, folder: string | undefined) => void; onCards: (change: (cards: Card[]) => Card[]) => Promise<Deck> }) {
   const [renaming, setRenaming] = useState(false);
   const [name, setName] = useState(deck.name);
   const [color, setColor] = useState(deck.color ?? "Black");
@@ -274,7 +274,7 @@ export default function DeckPage({ deck, folders, onBack, onOpen, onEdit, onCard
         )}
       </div>
       <Dialog open={adding} onClose={() => setAdding(false)} label="New card" keep>
-        <CardForm onSave={async (card) => setSaved(read(await onCards([...deck.cards, card])))} onClose={() => setAdding(false)} />
+        <CardForm onSave={async (card) => setSaved(read(await onCards((cards) => [...cards, card])))} onClose={() => setAdding(false)} />
       </Dialog>
       <Dialog open={sharing} onClose={() => setSharing(false)} label="Share deck">
         <Share deck={deck} onClose={() => setSharing(false)} />
