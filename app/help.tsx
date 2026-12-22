@@ -87,7 +87,7 @@ const TABS: Record<string, Topic[]> = {
       icon: "M10 4v12M4 10h12",
       body: (
         <>
-          <p>Open any deck and tap Add a card. Type a question and an answer. Add wrong choices, one per line, to make it multiple choice.</p>
+          <p>Open any deck and tap Add a card. Type a question and an answer, and add a picture if you like. Add wrong choices, one per line, to make it multiple choice.</p>
           <p>To change or delete one you wrote, find it with the magnifier, open it and tap Edit.</p>
         </>
       ),
@@ -97,7 +97,12 @@ const TABS: Record<string, Topic[]> = {
     {
       title: "Add a deck",
       icon: "M10 3.5v9M6.5 9l3.5 3.5L13.5 9M4 16.5h12",
-      body: <p>Tap Add deck on the home page. Name a new one to write yourself, or tap Import .apkg to bring in a deck you exported from Anki.</p>,
+      body: <p>Tap Add deck on the home page. Name a new one to write yourself, or tap Import a file to bring in an .apkg deck exported from Anki or a deck a classmate shared.</p>,
+    },
+    {
+      title: "Share a deck",
+      icon: "M10 12V3.5M6.5 7L10 3.5 13.5 7M4.5 10.5v6h11v-6",
+      body: <p>Open the deck and tap Share. You get one file to send. Your classmate taps Add deck, then Import a file. Your answer fixes are included; your progress, notes and flags are not.</p>,
     },
     {
       title: "Rename or recolor a deck",

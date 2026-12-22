@@ -46,6 +46,11 @@
   font-weight: 600;
 }
 
+.dp-pair {
+  display: flex;
+  gap: 8px;
+}
+
 /* A deck's own colour takes the place of ink on its bands, here and on the shelf. */
 .dp .band-ink,
 .deck .band-ink {

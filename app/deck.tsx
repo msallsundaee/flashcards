@@ -3,6 +3,7 @@
 import "./deck.css";
 import { Dialog } from "./card";
 import { CardForm } from "./card-form";
+import { packDeck } from "@/lib/share";
 import { useState } from "react";
 import type { Card, Deck } from "@/lib/apkg";
 import { DECK_COLORS, KNOWN_DAYS, breakdown, missedToday, mostMissed, plain } from "@/lib/cards";
@@ -15,6 +16,24 @@ const PARTS = [
   { key: "reviewing", label: "Reviewing", hint: `comes back in under ${WEEKS} weeks` },
   { key: "known", label: "Known well", hint: `${WEEKS} weeks or more between reviews` },
 ] as const;
+
+/** Hand the deck over as a file: the share sheet on a phone that takes such files, a download everywhere else. */
+async function share(deck: Deck) {
+  const file = new File([packDeck(deck, loadEdits(deck.id))], `${deck.name.replace(/[\\/:*?"<>|]/g, " ").trim() || "deck"}.json`, { type: "application/json" });
+  if (matchMedia("(pointer: coarse)").matches && navigator.canShare?.({ files: [file] })) {
+    try {
+      return await navigator.share({ files: [file], title: deck.name });
+    } catch (e) {
+      // Closing the share sheet is a choice, not a failure.
+      if ((e as Error).name === "AbortError") return;
+    }
+  }
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(file);
+  a.download = file.name;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 60_000);
+}
 
 type Row = { id: string; n: number; text: string; times?: number };
 
@@ -165,9 +184,16 @@ export default function DeckPage({ deck, onBack, onOpen, onEdit, onCards }: { de
                 Study all {saved.unseen} new cards
               </button>
             )}
-            <button className={last ? "btn btn-line" : "btn btn-ink"} aria-haspopup="dialog" onClick={() => setAdding(true)}>
-              Add a card
-            </button>
+            <div className="dp-pair">
+              <button className={last ? "btn btn-line" : "btn btn-ink"} aria-haspopup="dialog" onClick={() => setAdding(true)}>
+                Add a card
+              </button>
+              {last > 0 && (
+                <button className="btn btn-line" onClick={() => share(deck)}>
+                  Share
+                </button>
+              )}
+            </div>
           </div>
         </section>
 

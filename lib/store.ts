@@ -1,6 +1,7 @@
 // Decks (cards + images) live in IndexedDB; review progress is small and lives in localStorage.
-import { readApkg, type Deck } from "./apkg";
+import { cleanHtml, readApkg, type Deck } from "./apkg";
 import type { Edits, Misses } from "./cards";
+import { unpackDeck } from "./share";
 import { pickNext, type Progress } from "./srs";
 
 function db(): Promise<IDBDatabase> {
@@ -72,7 +73,11 @@ export async function createDeck(name: string): Promise<Deck> {
 
 export async function importFile(file: File): Promise<Deck> {
   if (file.size > 300 * 1024 * 1024) throw new Error("That file is over 300 MB, too large to load in the browser.");
-  const deck = await readApkg(await file.arrayBuffer(), `up-${Date.now()}`, false, file.name.replace(/\.apkg$/i, ""));
+  const id = `up-${Date.now()}`;
+  const data = await file.arrayBuffer();
+  // An .apkg is a zip and starts with "PK"; anything else can only be a deck shared from this app.
+  const zip = new Uint8Array(data)[0] === 0x50;
+  const deck = zip ? await readApkg(data, id, false, file.name.replace(/\.apkg$/i, "")) : unpackDeck(new TextDecoder().decode(data), id, (html) => cleanHtml(html, () => undefined));
   await saveDeck(deck);
   return deck;
 }

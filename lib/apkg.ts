@@ -9,7 +9,7 @@ export type Card = {
   /** Present when the card is multiple choice in this app's own format: tap-to-answer is possible. */
   quiz?: { prompt: string; options: Option[]; answers: string[]; /** Worked solution or note shown after answering. */ extra: string; source: string };
   /** What the user typed, on a card written in the app; front, back and quiz are built from it. */
-  own?: { q: string; a: string; others: string[] };
+  own?: { q: string; a: string; others: string[]; /** A data URL, shown under the question. */ image?: string };
 };
 export type Deck = { id: string; name: string; cards: Card[]; builtIn: boolean; version?: number; renamed?: boolean; /** A key of DECK_COLORS; none means ink. */ color?: string };
 
@@ -36,7 +36,7 @@ function loadSql() {
 const MIME: Record<string, string> = { png: "image/png", jpg: "image/jpeg", jpeg: "image/jpeg", gif: "image/gif", webp: "image/webp", svg: "image/svg+xml" };
 
 /** Card HTML comes from a file, so strip anything that can run code or restyle the app, and inline the deck's own images. */
-function cleanHtml(html: string, media: (name: string) => string | undefined): string {
+export function cleanHtml(html: string, media: (name: string) => string | undefined): string {
   const doc = new DOMParser().parseFromString(html.replace(/\[sound:[^\]]*\]/g, ""), "text/html");
   doc.querySelectorAll("script,style,iframe,object,embed,link,meta,base,form").forEach((el) => el.remove());
   doc.body.querySelectorAll("*").forEach((el) => {

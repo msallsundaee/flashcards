@@ -164,7 +164,7 @@ export default function App() {
             Add deck
           </button>
         </div>
-        <input ref={fileInput} type="file" accept=".apkg" hidden onChange={(e) => upload(e.target.files?.[0])} />
+        <input ref={fileInput} type="file" accept=".apkg,.json" hidden onChange={(e) => upload(e.target.files?.[0])} />
       </header>
 
       <Dialog open={showHelp} onClose={() => setShowHelp(false)} label="Help center">
@@ -207,7 +207,7 @@ export default function App() {
                   setAddingDeck(false);
                 }}
               >
-                Import .apkg
+                Import a file
               </button>
             </div>
           </form>
@@ -335,7 +335,7 @@ export default function App() {
         )}
       </ul>
 
-      <p className="shelf-note">Write your own deck, or import an Anki .apkg file. Decks and progress stay on this device.</p>
+      <p className="shelf-note">Write your own deck, or import one from Anki (.apkg) or a classmate. Decks and progress stay on this device.</p>
     </main>
   );
 }

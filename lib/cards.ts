@@ -83,11 +83,15 @@ export function shuffled<T>(list: T[], rand: () => number = Math.random): T[] {
 }
 
 const asHtml = (text: string) => text.trim().replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/\n/g, "<br>");
+const PICTURE = /^data:image\/(jpeg|png|webp|gif);base64,[A-Za-z0-9+/=]+$/;
 /** A card from typed text. With wrong choices it is multiple choice, the answer landing at a random letter; without, a flip card. */
 export function ownCard(typed: NonNullable<Card["own"]>, id = `own-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`, random = Math.random): Card {
   const [q, a] = [typed.q.trim(), typed.a.trim()];
   const others = [...new Set(typed.others.map((o) => o.trim()))].filter((o) => o && o !== a).slice(0, 7);
-  const card: Card = { id, front: asHtml(q), back: asHtml(a), own: { q, a, others } };
+  // Tested because it lands inside an HTML attribute, and a card from a shared deck can carry anything here.
+  const image = typed.image && PICTURE.test(typed.image) ? typed.image : undefined;
+  const front = asHtml(q) + (image ? `<img src="${image}" alt="Picture for this question">` : "");
+  const card: Card = { id, front, back: asHtml(a), own: { q, a, others, image } };
   if (!others.length) return card;
   const at = Math.floor(random() * (others.length + 1));
   const options = [...others.slice(0, at), a, ...others.slice(at)].map((text, i) => ({ key: String.fromCharCode(97 + i), html: asHtml(text) }));

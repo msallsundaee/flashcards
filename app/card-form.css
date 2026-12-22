@@ -1,0 +1,14 @@
+/* The picture row sits tight under the question it belongs to. */
+.picture {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  margin-top: -8px;
+}
+.picture img {
+  width: 72px;
+  height: 72px;
+  border-radius: 12px;
+  object-fit: cover;
+}
