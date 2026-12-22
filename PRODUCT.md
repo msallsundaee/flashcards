@@ -37,7 +37,7 @@ It studies their own reviewer material, not a generic question bank: every card 
 ## Evidence on Hand
 
 - `../CC1-Anki-Deck.apkg`: real deck, 458 cards. A second deck from `../clear-copy.pdf` is being generated.
-- Name: flashcardx, always lowercase (the user's choice, 2026-12-22). Logo authored in code, with no tile around it: a small label card with a flash bolt and one sheet behind (`app/logo.tsx`, `public/logo.svg`).
+- Name: flashcardx, always lowercase (the user's choice, 2026-12-22). Logo authored in code, with no tile around it: a small label card with a flash bolt and one sheet behind (`app/logo.tsx`). The favicon `public/logo.svg` draws the same card in ink on light browser tabs and in white on dark ones.
 
 ## Product Principles
 

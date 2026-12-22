@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-22T08:02:55Z",
-  "title": "Design System: Flashcardx",
+  "generatedAt": "2026-12-22T08:36:03Z",
+  "title": "Design System: flashcardx",
   "extensions": {
     "colorMeta": {
       "ink": {
@@ -258,7 +258,7 @@
     "typographyMeta": {
       "display": {
         "displayName": "Display",
-        "purpose": "The greeting on the shelf. 3.5rem from 720px."
+        "purpose": "The greeting in the ink panel on the shelf. clamp(2.25rem, 4.2vw, 3.25rem) from 720px."
       },
       "headline": {
         "displayName": "Headline",
@@ -266,7 +266,7 @@
       },
       "title": {
         "displayName": "Title",
-        "purpose": "Names in an ink band; the bar title and the wordmark at 1.1875rem."
+        "purpose": "Names in an ink band; the bar title at 1.1875rem; the wordmark at 1.375rem in the bar and 1.875rem on the opening screen."
       },
       "prompt": {
         "displayName": "Prompt",
@@ -278,7 +278,7 @@
       },
       "numeral": {
         "displayName": "Numeral",
-        "purpose": "Tallies and counts at weight 800; also the band number and drill score at larger sizes."
+        "purpose": "Tallies and counts at weight 800 (1.75rem on shelf decks); also the band number and drill score at larger sizes."
       },
       "band-state": {
         "displayName": "Band State",
@@ -293,7 +293,7 @@
       {
         "name": "shadow",
         "value": "0 1px 2px rgb(0 0 0 / 0.05), 0 18px 36px -18px rgb(0 0 0 / 0.2)",
-        "purpose": "Every label. Dark theme adds a 1px light keyline: 0 0 0 1px rgb(255 255 255 / 0.1), 0 1px 2px rgb(0 0 0 / 0.4), 0 20px 34px -18px rgb(0 0 0 / 0.8)."
+        "purpose": "Every label, and the greeting panel. Dark theme adds a 1px light keyline: 0 0 0 1px rgb(255 255 255 / 0.1), 0 1px 2px rgb(0 0 0 / 0.4), 0 20px 34px -18px rgb(0 0 0 / 0.8)."
       },
       {
         "name": "shadow-control",
@@ -308,7 +308,7 @@
       {
         "name": "panel",
         "value": "0 30px 80px -20px rgb(0 0 0 / 0.55)",
-        "purpose": "Centred panel from 600px."
+        "purpose": "Centred panel from 600px. Dark theme adds the keyline and deepens: 0 0 0 1px rgb(255 255 255 / 0.1), 0 30px 80px -20px rgb(0 0 0 / 0.7)."
       },
       {
         "name": "switch-thumb",
@@ -316,16 +316,21 @@
         "purpose": "The switch thumb."
       },
       {
-        "name": "brand-mark-dark",
-        "value": "0 0 0 1px rgb(255 255 255 / 0.14)",
-        "purpose": "Keyline on the brand mark in the dark theme; in light it takes shadow-control."
+        "name": "mark",
+        "value": "drop-shadow(0 1px 1.5px rgb(0 0 0 / 0.24))",
+        "purpose": "Filter on the brand mark: a contact shadow following its outline, the same in both themes."
+      },
+      {
+        "name": "fan",
+        "value": "drop-shadow(0 8px 12px rgb(0 0 0 / 0.45))",
+        "purpose": "Filter on each card of the fan on the ink greeting panel."
       }
     ],
     "motion": [
       {
         "name": "ease",
         "value": "cubic-bezier(0.32, 0.72, 0, 1)",
-        "purpose": "The iOS sheet curve; every transition and entrance except the leaving card."
+        "purpose": "The iOS sheet curve; every transition and entrance except the leaving card and the bolt strike."
       },
       {
         "name": "ease-leave",
@@ -360,7 +365,7 @@
       {
         "name": "deck-rise",
         "value": "520ms",
-        "purpose": "Shelf entrance: each deck from translateY(10px) scale(0.97), staggered 80ms per deck."
+        "purpose": "Shelf entrance: each deck from translateY(10px) scale(0.97), staggered 80ms per deck. Paused until html[data-ready]."
       },
       {
         "name": "deck-fill",
@@ -371,6 +376,36 @@
         "name": "deck-lift",
         "value": "360ms",
         "purpose": "With a mouse, the top deck label lifting 4px off its stack on hover."
+      },
+      {
+        "name": "fan-deal",
+        "value": "900ms",
+        "purpose": "The fan on the greeting panel dealing in from translateY(28px) rotate(0), 120ms after the shelf starts; with a mouse it opens 30% wider on hover over 420ms."
+      },
+      {
+        "name": "ease-strike",
+        "value": "cubic-bezier(0.7, 0, 0.84, 0)",
+        "purpose": "Opening screen only: the bolt landing on the mark (180ms, from 620ms, scale 2.4 to 1)."
+      },
+      {
+        "name": "splash-assemble",
+        "value": "480ms",
+        "purpose": "Opening screen: front card 480ms, back sheet 460ms from 140ms, band wipe 320ms from 300ms, kick to scale 1.06 (360ms) and one 3px lit-blue ring (700ms) at 800ms."
+      },
+      {
+        "name": "splash-letter",
+        "value": "380ms",
+        "purpose": "Opening screen: each letter of the name from translateY(0.5em) blur(6px), 30ms apart, from 820ms."
+      },
+      {
+        "name": "splash-line",
+        "value": "1100ms ease-in-out infinite",
+        "purpose": "Opening screen: the 120px loading line, shown only after 1500ms."
+      },
+      {
+        "name": "splash-leave",
+        "value": "520ms",
+        "purpose": "Opening screen leaving on html[data-ready] (never before 1700ms): opacity to 0, stage scale(1.35) blur(10px). An 8s failsafe hides it regardless."
       },
       {
         "name": "breathe",
@@ -429,7 +464,7 @@
       "kind": "button",
       "refersTo": "button-line",
       "description": "Secondary action on a label.",
-      "html": "<button class=\"ds-btn-line\">Open deck</button>",
+      "html": "<button class=\"ds-btn-line\">See progress</button>",
       "css": ".ds-btn-line { display: inline-flex; align-items: center; justify-content: center; min-height: 52px; padding: 0 18px; border: 0; border-radius: 999px; background: none; color: var(--ink, #1d1d1f); box-shadow: inset 0 0 0 1.5px var(--ink, #1d1d1f); font: 600 1.0625rem -apple-system, BlinkMacSystemFont, system-ui, sans-serif; letter-spacing: -0.01em; cursor: pointer; transition: background-color 220ms cubic-bezier(0.32, 0.72, 0, 1), transform 220ms cubic-bezier(0.32, 0.72, 0, 1); } .ds-btn-line:hover { background: var(--label-2, #f2f2f7); } .ds-btn-line:active { transform: scale(0.97); } .ds-btn-line:focus-visible { outline: 3px solid var(--focus, #3b82f6); outline-offset: 2px; }"
     },
     {
@@ -492,16 +527,41 @@
       "name": "Brand Bar",
       "kind": "nav",
       "refersTo": "brand-bar",
-      "description": "Sticky translucent bar on the shelf: the mark and the wordmark.",
-      "html": "<header class=\"ds-brand\"><svg class=\"ds-brand-mark\" viewBox=\"0 0 64 64\" aria-hidden=\"true\"><rect width=\"64\" height=\"64\" rx=\"15\" fill=\"#1d1d1f\"/><rect x=\"18\" y=\"13\" width=\"34\" height=\"38\" rx=\"7\" fill=\"#fff\" opacity=\".3\" transform=\"rotate(9 35 32)\"/><clipPath id=\"ds-logo-card\"><rect x=\"13\" y=\"14\" width=\"36\" height=\"38\" rx=\"7\"/></clipPath><g clip-path=\"url(#ds-logo-card)\"><rect x=\"13\" y=\"14\" width=\"36\" height=\"38\" fill=\"#f5f5f7\"/><rect x=\"13\" y=\"14\" width=\"36\" height=\"11\" fill=\"#2563eb\"/></g><path d=\"M33.5 28.5l-9 11.5h6l-2 9 9-11.5h-6z\" fill=\"#1d1d1f\" stroke=\"#1d1d1f\" stroke-width=\"1.6\" stroke-linejoin=\"round\"/></svg><span class=\"ds-brand-name\">Flashcard<b>x</b></span></header>",
-      "css": ".ds-brand { display: flex; align-items: center; gap: 10px; padding: 12px 20px; background: var(--bar, rgb(245 245 247 / 0.78)); -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px); color: var(--shell-text, #1d1d1f); font-family: -apple-system, BlinkMacSystemFont, system-ui, 'Segoe UI', Roboto, sans-serif; } .ds-brand-mark { flex: none; width: 34px; height: 34px; border-radius: 8px; box-shadow: var(--shadow-control, 0 1px 2px rgb(0 0 0 / 0.07), 0 3px 10px -3px rgb(0 0 0 / 0.12)); } .ds-brand-name { font-size: 1.1875rem; font-weight: 700; letter-spacing: -0.03em; } .ds-brand-name b { color: var(--new-lit, #1d4ed8); }"
+      "description": "Sticky translucent bar on the shelf: the mark, the lowercase wordmark, and a Settings icon button.",
+      "html": "<header class=\"ds-brand\"><svg class=\"ds-brand-mark\" viewBox=\"0 0 48 48\" aria-hidden=\"true\"><rect class=\"ds-mark-back\" x=\"11\" y=\"6\" width=\"32\" height=\"36\" rx=\"7\" transform=\"rotate(10 27 24)\"/><rect class=\"ds-mark-card\" x=\"3\" y=\"8\" width=\"32\" height=\"36\" rx=\"7\"/><path class=\"ds-mark-band\" d=\"M3 18v-3a7 7 0 0 1 7-7h18a7 7 0 0 1 7 7v3z\"/><path class=\"ds-mark-bolt\" d=\"M21.05 22.6 13.67 32.03h4.92l-1.64 7.37 7.38-9.43h-4.92z\"/></svg><span class=\"ds-brand-name\">flashcard<b>x</b></span><button class=\"ds-brand-btn\" aria-label=\"Settings\"><svg viewBox=\"0 0 20 20\" aria-hidden=\"true\"><path d=\"M3 6h7.5M15.5 6H17M3 14h1.5M9.5 14H17\"/><circle cx=\"13\" cy=\"6\" r=\"2.5\"/><circle cx=\"7\" cy=\"14\" r=\"2.5\"/></svg></button></header>",
+      "css": ".ds-brand { display: flex; align-items: center; gap: 9px; padding: 10px 20px; background: var(--bar, rgb(245 245 247 / 0.78)); -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px); color: var(--shell-text, #1d1d1f); font-family: -apple-system, BlinkMacSystemFont, system-ui, 'Segoe UI', Roboto, sans-serif; } .ds-brand-mark { flex: none; width: 34px; height: 34px; overflow: visible; filter: drop-shadow(0 1px 1.5px rgb(0 0 0 / 0.24)); } .ds-brand .ds-mark-back { fill: color-mix(in srgb, var(--shell-text, #1d1d1f) 28%, var(--shell, #f5f5f7)); } .ds-brand .ds-mark-card { fill: var(--label, #fff); } .ds-brand .ds-mark-band { fill: var(--new, #1d4ed8); } .ds-brand .ds-mark-bolt { fill: var(--ink, #1d1d1f); stroke: var(--ink, #1d1d1f); stroke-width: 1.3; stroke-linejoin: round; } .ds-brand-name { font-size: 1.375rem; font-weight: 700; letter-spacing: -0.035em; } .ds-brand-name b { color: var(--new-lit, #1d4ed8); } .ds-brand-btn { flex: none; display: grid; place-items: center; width: 44px; min-height: 44px; margin-left: auto; border: 0; border-radius: 999px; background: var(--shell-fill, rgb(118 118 128 / 0.12)); color: inherit; cursor: pointer; transition: background-color 220ms cubic-bezier(0.32, 0.72, 0, 1), transform 220ms cubic-bezier(0.32, 0.72, 0, 1); } .ds-brand-btn svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; } .ds-brand-btn:hover { background: color-mix(in srgb, var(--shell-text, #1d1d1f) 16%, transparent); } .ds-brand-btn:active { transform: scale(0.97); } .ds-brand-btn:focus-visible { outline: 3px solid var(--focus, #3b82f6); outline-offset: 2px; }"
+    },
+    {
+      "name": "Greeting Panel",
+      "kind": "custom",
+      "refersTo": "hello",
+      "description": "The ink panel at the top of the shelf: greeting, count line, a sourced study quote under a hairline, and the fan of three cards. Shown at its compact phone size.",
+      "html": "<section class=\"ds-hello\"><p class=\"ds-hello-title\">Good evening</p><p class=\"ds-hello-line\"><b>42</b> cards in 2 decks. Study well.</p><p class=\"ds-hello-quote\">&ldquo;Repetition is the mother of learning.&rdquo; <span>Latin proverb</span></p><div class=\"ds-fan-wrap\"><svg class=\"ds-fan\" viewBox=\"0 14 220 136\" aria-hidden=\"true\"><g class=\"ds-fan-card\" style=\"--r:-17deg;--y:0px\"><rect class=\"ds-fan-body\" x=\"67\" y=\"30\" width=\"86\" height=\"132\" rx=\"13\"/><path class=\"ds-fan-band\" data-state=\"review\" d=\"M67 56V43a13 13 0 0 1 13-13h60a13 13 0 0 1 13 13v13z\"/><path class=\"ds-fan-rule\" d=\"M79 146h62\"/></g><g class=\"ds-fan-card\" style=\"--r:17deg;--y:0px\"><rect class=\"ds-fan-body\" x=\"67\" y=\"30\" width=\"86\" height=\"132\" rx=\"13\"/><path class=\"ds-fan-band\" data-state=\"learning\" d=\"M67 56V43a13 13 0 0 1 13-13h60a13 13 0 0 1 13 13v13z\"/><path class=\"ds-fan-rule\" d=\"M79 146h62\"/></g><g class=\"ds-fan-card\" style=\"--r:0deg;--y:-12px\"><rect class=\"ds-fan-body\" x=\"67\" y=\"30\" width=\"86\" height=\"132\" rx=\"13\"/><path class=\"ds-fan-band\" data-state=\"new\" d=\"M67 56V43a13 13 0 0 1 13-13h60a13 13 0 0 1 13 13v13z\"/><path class=\"ds-fan-rule\" d=\"M79 146h62\"/><path class=\"ds-fan-bolt\" transform=\"translate(110 100) scale(2.6) translate(-19 -31)\" d=\"M21.05 22.6 13.67 32.03h4.92l-1.64 7.37 7.38-9.43h-4.92z\"/></g></svg></div></section>",
+      "css": ".ds-hello { position: relative; display: flex; flex-direction: column; gap: 6px; max-width: 420px; padding: 18px 20px; border-radius: 24px; background: var(--ink, #1d1d1f); color: var(--label, #fff); box-shadow: var(--shadow, 0 1px 2px rgb(0 0 0 / 0.05), 0 18px 36px -18px rgb(0 0 0 / 0.2)); font-family: -apple-system, BlinkMacSystemFont, system-ui, 'Segoe UI', Roboto, sans-serif; letter-spacing: -0.01em; } .ds-hello-title, .ds-hello-line, .ds-hello-quote { position: relative; z-index: 1; margin: 0; } .ds-hello-title { font-size: 1.75rem; font-weight: 700; letter-spacing: -0.03em; line-height: 1.05; } .ds-hello-line { font-size: 1rem; line-height: 1.35; color: color-mix(in srgb, var(--label, #fff) 74%, var(--ink, #1d1d1f)); } .ds-hello-line b { font-weight: 700; color: var(--label, #fff); } .ds-hello-quote { max-width: 62%; margin-top: 8px; padding-top: 10px; border-top: 1px solid color-mix(in srgb, var(--label, #fff) 18%, var(--ink, #1d1d1f)); font-size: 0.875rem; line-height: 1.35; color: color-mix(in srgb, var(--label, #fff) 62%, var(--ink, #1d1d1f)); } .ds-hello-quote span { font-weight: 600; white-space: nowrap; color: color-mix(in srgb, var(--label, #fff) 82%, var(--ink, #1d1d1f)); } .ds-fan-wrap { position: absolute; inset: -80px 0 0; overflow: hidden; border-radius: 0 0 24px 24px; pointer-events: none; } .ds-fan { position: absolute; right: -16px; bottom: -14px; width: 150px; overflow: visible; } .ds-fan-card { transform-origin: 110px 230px; transform: translateY(var(--y, 0px)) rotate(var(--r, 0deg)); filter: drop-shadow(0 8px 12px rgb(0 0 0 / 0.45)); transition: transform 420ms cubic-bezier(0.32, 0.72, 0, 1); } .ds-hello:hover .ds-fan-card { transform: translateY(var(--y, 0px)) rotate(calc(var(--r, 0deg) * 1.3)); } .ds-fan-body { fill: var(--label, #fff); } .ds-fan-band[data-state=\"new\"] { fill: var(--new, #1d4ed8); } .ds-fan-band[data-state=\"learning\"] { fill: var(--learning, #c2410c); } .ds-fan-band[data-state=\"review\"] { fill: var(--review, #15803d); } .ds-fan-rule { stroke: var(--ink, #1d1d1f); stroke-width: 2.5; stroke-linecap: round; } .ds-fan-bolt { fill: var(--ink, #1d1d1f); stroke: var(--ink, #1d1d1f); stroke-width: 1.3; stroke-linejoin: round; }"
+    },
+    {
+      "name": "Deck Label",
+      "kind": "card",
+      "refersTo": "band-deck",
+      "description": "A deck on the shelf: the whole label opens the deck; ink band, fill line, tallies, the compact pair of actions, lot line.",
+      "html": "<article class=\"ds-deck\" tabindex=\"-1\"><div class=\"ds-deck-band\"><h2>CC1</h2><span>458 <small>cards</small></span></div><div class=\"ds-deck-fill\"><i data-part=\"learning\" style=\"flex-grow:6\"></i><i data-part=\"reviewing\" style=\"flex-grow:14\"></i><i data-part=\"known\" style=\"flex-grow:20\"></i><i style=\"flex-grow:60\"></i></div><div class=\"ds-deck-body\"><dl class=\"ds-tally\"><div data-state=\"new\"><dt>New</dt><dd>20</dd></div><div data-state=\"learning\"><dt>Learning</dt><dd>6</dd></div><div data-state=\"review\"><dt>Due</dt><dd>16</dd></div></dl><div class=\"ds-deck-actions\"><button class=\"ds-deck-ink\">Study 42 cards</button><button class=\"ds-deck-line\">See progress</button></div></div><div class=\"ds-deck-lot\">40% started · 20% known well</div></article>",
+      "css": ".ds-deck { display: flex; flex-direction: column; max-width: 420px; border-radius: 22px; overflow: hidden; background: var(--label, #fff); color: var(--ink, #1d1d1f); box-shadow: var(--shadow, 0 1px 2px rgb(0 0 0 / 0.05), 0 18px 36px -18px rgb(0 0 0 / 0.2)); font-family: -apple-system, BlinkMacSystemFont, system-ui, 'Segoe UI', Roboto, sans-serif; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; cursor: pointer; transition: transform 360ms cubic-bezier(0.32, 0.72, 0, 1); } .ds-deck:hover { transform: translateY(-4px); } .ds-deck-band { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 58px; padding: 8px 20px; background: var(--ink, #1d1d1f); color: var(--label, #fff); } .ds-deck-band h2 { margin: 0; font-size: 1.25rem; font-weight: 700; letter-spacing: -0.02em; line-height: 1.2; } .ds-deck-band span { font-size: 1.75rem; font-weight: 800; letter-spacing: -0.03em; line-height: 1; } .ds-deck-band small { font-size: 0.8125rem; font-weight: 500; letter-spacing: 0; opacity: 0.85; } .ds-deck-fill { display: flex; gap: 2px; height: 6px; } .ds-deck-fill i { min-width: 3px; background: var(--rule, #d1d1d6); } .ds-deck-fill [data-part=\"learning\"] { background: var(--learning, #c2410c); } .ds-deck-fill [data-part=\"reviewing\"] { background: color-mix(in srgb, var(--review, #15803d) 45%, var(--label, #fff)); } .ds-deck-fill [data-part=\"known\"] { background: var(--review, #15803d); } .ds-deck-body { display: flex; flex-direction: column; gap: 16px; padding: 18px 20px 20px; } .ds-tally { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 0; } .ds-tally dt { font-size: 0.6875rem; font-weight: 600; letter-spacing: 0.07em; text-transform: uppercase; color: var(--ink-2, #55555a); } .ds-tally dd { margin: 4px 0 0; font-size: 1.75rem; font-weight: 800; letter-spacing: -0.035em; line-height: 1.1; } .ds-tally [data-state=\"new\"] dd { color: var(--new, #1d4ed8); } .ds-tally [data-state=\"learning\"] dd { color: var(--learning, #c2410c); } .ds-tally [data-state=\"review\"] dd { color: var(--review, #15803d); } .ds-deck-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; } .ds-deck-ink, .ds-deck-line { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 18px; border: 0; border-radius: 999px; font: 600 0.9375rem -apple-system, BlinkMacSystemFont, system-ui, 'Segoe UI', Roboto, sans-serif; letter-spacing: -0.01em; cursor: pointer; transition: background-color 220ms cubic-bezier(0.32, 0.72, 0, 1), transform 220ms cubic-bezier(0.32, 0.72, 0, 1); } .ds-deck-ink { flex: 1 1 auto; background: var(--ink, #1d1d1f); color: var(--label, #fff); } .ds-deck-ink:hover { background: #3a3a3c; } .ds-deck-line { flex: 0 1 auto; background: none; color: var(--ink, #1d1d1f); box-shadow: inset 0 0 0 1.5px var(--ink, #1d1d1f); } .ds-deck-line:hover { background: var(--label-2, #f2f2f7); } .ds-deck-ink:active, .ds-deck-line:active { transform: scale(0.97); } .ds-deck-ink:focus-visible, .ds-deck-line:focus-visible { outline: 3px solid var(--focus, #3b82f6); outline-offset: 2px; } .ds-deck-lot { margin: 0 20px; padding: 11px 0 14px; border-top: 1.5px solid var(--ink, #1d1d1f); font-size: 0.6875rem; font-weight: 600; letter-spacing: 0.07em; text-transform: uppercase; }"
+    },
+    {
+      "name": "Session Size",
+      "kind": "input",
+      "refersTo": "size-picker",
+      "description": "Deck page: how many cards this session. All, presets, or Custom with a number field; sits tight above the Study button.",
+      "html": "<div class=\"ds-size\"><label class=\"ds-size-row\"><span>Cards this session</span><select><option>All</option><option>10</option><option>20</option><option>30</option><option selected>Custom</option></select></label><label class=\"ds-size-row\"><span>How many</span><input type=\"number\" inputmode=\"numeric\" min=\"1\" max=\"42\" placeholder=\"42\" value=\"15\"></label></div>",
+      "css": ".ds-size { max-width: 420px; border-radius: 14px; background: var(--label-2, #f2f2f7); color: var(--ink, #1d1d1f); font-family: -apple-system, BlinkMacSystemFont, system-ui, 'Segoe UI', Roboto, sans-serif; letter-spacing: -0.01em; color-scheme: light; } .ds-size-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 48px; padding: 4px 4px 4px 16px; font-size: 1.0625rem; font-weight: 600; cursor: pointer; } .ds-size-row + .ds-size-row { box-shadow: inset 0 1px var(--rule, #d1d1d6); } .ds-size-row span { flex: 1; min-width: 0; } .ds-size select, .ds-size input { flex: none; width: 7rem; min-height: 40px; padding: 6px 12px; border: 0; border-radius: 12px; background-color: var(--label, #fff); box-shadow: inset 0 0 0 1px var(--rule, #d1d1d6); color: var(--ink, #1d1d1f); font: inherit; font-size: 1rem; } .ds-size input { font-weight: 400; text-align: right; } .ds-size select { appearance: none; padding-right: 32px; font-weight: 600; background-image: url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%231d1d1f' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 8l5 5 5-5'/%3E%3C/svg%3E\"); background-repeat: no-repeat; background-position: right 9px center; background-size: 16px; } .ds-size select:focus-visible, .ds-size input:focus-visible { outline: 3px solid var(--focus, #3b82f6); outline-offset: 2px; }"
     }
   ],
   "narrative": {
     "northStar": "The Reagent Label",
-    "overview": "Every card is a label off a reagent bottle: a band across the top states what the thing is, a heavy numeral says where you are, the body carries the question, and a ruled lot line closes it. The label is the one loud object on screen. Everything around it is a quiet, Apple-like shell: the platform's own interface typeface, round corners, capsule controls, soft low shadows, a translucent blurred bar, bottom sheets, grouped lists with switches.\n\nTwo layers, two behaviours. The shell changes with the theme (pale grey in light, dark grey in dark). The labels do not: they stay light paper with dark ink in both themes, so a question reads the same at midnight as at noon. Colour belongs to card state only: blue is new, orange is learning, green is review, red is a wrong pick and Again.\n\nThe system refuses the loud gamified study app and the anonymous white-card-on-grey app alike. The earlier navy shell is retired; the dark shell is grey, never navy and never pure black.",
+    "overview": "Every card is a label off a reagent bottle: a band across the top states what the thing is, a heavy numeral says where you are, the body carries the question, and a ruled lot line closes it. The label is the one loud object on screen. Everything around it is a quiet, Apple-like shell: the platform's own interface typeface, round corners, capsule controls, soft low shadows, a translucent blurred bar, bottom sheets, grouped lists with switches.\n\nTwo layers, two behaviours. The shell changes with the theme (pale grey in light, dark grey in dark). The labels do not: they stay light paper with dark ink in both themes, so a question reads the same at midnight as at noon. Colour belongs to card state only: blue is new, orange is learning, green is review, red is a wrong pick and Again.\n\nThe brand is the label in miniature. The mark is a small label card with a flash bolt on it and no tile around it, the name is always lowercase, an opening screen assembles the mark before the app appears, and the shelf greets from an ink panel: the label's band grown large.\n\nThe system refuses the loud gamified study app and the anonymous white-card-on-grey app alike. The earlier navy shell is retired; the dark shell is grey, never navy and never pure black.",
     "keyCharacteristics": [
       "Label anatomy on every surface: band, body, lot line.",
+      "The ink band scales: deck names, section titles, and the greeting panel on the shelf.",
       "Labels stay light in both themes; only the shell flips.",
       "Four state colours and ink. No decorative colour.",
       "System type with tight negative tracking; heavy tabular numerals.",
@@ -516,7 +576,7 @@
       },
       {
         "name": "The State Colour Rule",
-        "body": "Blue, orange, green and red mean new, learning, review and wrong, and nothing else. Chrome, emphasis and decoration use ink or the shell neutrals. The brand is the single exception: the mark draws a new card, band and all, and the \"x\" of the wordmark takes the lit blue.",
+        "body": "Blue, orange, green and red mean new, learning, review and wrong, and nothing else. Chrome, emphasis and decoration use ink or the shell neutrals. The brand is the single exception, and it only ever draws cards: the mark is a new card, band and all; the \"x\" of the wordmark and the ring on the opening screen take the lit blue; the fan on the greeting panel shows one card of each state.",
         "section": "colors"
       },
       {
@@ -541,7 +601,7 @@
       },
       {
         "name": "The One Blur Rule",
-        "body": "Translucency and blur belong to the sticky bar at the top of a screen (the brand bar on the shelf, the title bar elsewhere) and to nothing else. Labels, sheets and controls are opaque.",
+        "body": "Translucency and backdrop blur belong to the sticky bar at the top of a screen (the brand bar on the shelf, the title bar elsewhere) and to nothing else. Labels, panels, sheets and controls are opaque. The focus blur on the opening screen (letters arriving, the stage leaving) is motion, not a surface.",
         "section": "elevation"
       },
       {
@@ -557,17 +617,19 @@
       "Do use the system font stack, tabular figures, and weight 800 for counts.",
       "Do use capsules for shell and footer buttons, 22px for labels, 14px and 12px inside them.",
       "Do pair every right or wrong colour with a second signal: border, weight, filled letter disc.",
-      "Do move things on `cubic-bezier(0.32, 0.72, 0, 1)`, keep staggered entrances to the shelf, and keep the reduced-motion switch-off intact.",
-      "Do give the shelf room: 48px between rows of decks and around the greeting, 24px inside a deck label.",
+      "Do move things on `cubic-bezier(0.32, 0.72, 0, 1)`, keep staggered entrances to the shelf and the opening screen, and keep the reduced-motion switch-off intact.",
+      "Do run the shelf in three steps (brand bar, ink greeting panel, decks) with 36px between rows of decks and a 20px inset inside a deck label.",
+      "Do write the name lowercase, flashcardx, and use the mark without a tile; the ink square belongs to the home-screen icons only.",
+      "Do let a whole deck label open its deck, and keep a real button on it for the keyboard.",
       "Do keep touch targets at 44px or more and the rating keys at 64px, pinned to the bottom edge on touch screens."
     ],
     "donts": [
       "Don't bring back the navy shell or use pure black; the dark shell is `shell-dark`.",
       "Don't make cards dark in dark mode.",
       "Don't remove the coloured band from study cards.",
-      "Don't use blue, orange, green or red for anything other than new, learning, review and wrong; the brand mark and the \"x\" of the wordmark are the only exception.",
+      "Don't use blue, orange, green or red for anything other than new, learning, review and wrong; the brand (the mark, the \"x\" of the wordmark, the opening ring, the fan of three cards) is the only exception.",
       "Don't load a display webfont or set headings in tracked capitals.",
-      "Don't add blur or translucency beyond the sticky bar at the top of a screen, or stack a second bar under it.",
+      "Don't add backdrop blur or translucency beyond the sticky bar at the top of a screen, or stack a second bar under it.",
       "Don't put more than one ink primary button on a label."
     ]
   }

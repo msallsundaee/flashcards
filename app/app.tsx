@@ -25,6 +25,8 @@ function go(query: string, replace = false) {
   const url = query ? `?${query}` : window.location.pathname;
   if (replace) window.history.replaceState(null, "", url);
   else window.history.pushState({ app: true }, "", url);
+  // A new screen starts at its top; going Back is left to the browser, which returns to where you were.
+  window.scrollTo(0, 0);
   window.dispatchEvent(new PopStateEvent("popstate"));
 }
 /**
