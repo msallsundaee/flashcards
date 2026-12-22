@@ -34,7 +34,7 @@ export function FolderPage({ name, color, taken, empty, onBack, onAdd, onEdit, o
         </div>
       </header>
       {empty && (
-        <section className="label folder-empty">
+        <section className="folder-empty">
           <Quiet art={<Rack />}>No decks in here yet. Add one, or open a deck you have and tap its pencil to move it in.</Quiet>
           <button className="btn btn-ink" aria-haspopup="dialog" onClick={onAdd}>
             Add deck

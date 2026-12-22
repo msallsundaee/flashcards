@@ -99,13 +99,32 @@
 .folder-page .study-title {
   flex: 1;
 }
+/* No card: it stands on the shell, so the scene and button take the shell's colours. */
 .folder-empty {
-  max-width: 512px;
-  margin-bottom: 16px;
-  padding: 28px 24px;
+  --ink: var(--shell-text);
+  --ink-2: var(--shell-text-2);
+  --label: var(--shell);
+  --new: var(--new-lit);
+  display: grid;
+  justify-items: center;
+  gap: 24px;
+  margin: clamp(24px, 14dvh, 140px) 0 24px;
+}
+.folder-empty .quiet {
+  max-width: 36ch;
+  gap: 20px;
+  color: var(--ink-2);
+  font-size: 1.0625rem;
+  text-wrap: balance;
+}
+.folder-empty .art {
+  width: 220px;
 }
 .folder-empty .btn {
-  margin-top: 18px;
+  width: min(100%, 340px);
+}
+.folder-empty .btn:hover {
+  background: color-mix(in srgb, var(--ink) 86%, var(--label));
 }
 /* On a phone the title and the buttons share one row, so these are only their icons. */
 @media (max-width: 719px) {
