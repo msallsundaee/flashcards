@@ -2,6 +2,7 @@
 
 import "./deck.css";
 import { CardForm } from "../card/card-form";
+import { Quiet, Rack, Resting, Spotless, Tube } from "../illustrations/scenes";
 import { Dialog } from "../ui/dialog";
 import { Share } from "./share";
 import { useState } from "react";
@@ -154,7 +155,7 @@ export default function DeckPage({ deck, onBack, onOpen, onEdit, onCards }: { de
                 Study {more} more new {more === 1 ? "card" : "cards"}
               </button>
             ) : (
-              <p className="deck-status">{last ? "Nothing due today. Come back tomorrow." : "No cards yet. Write the first one."}</p>
+              <Quiet art={last ? <Resting /> : <Rack />}>{last ? "Nothing due today. Come back tomorrow." : "No cards yet. Write the first one."}</Quiet>
             )}
             {saved.unseen > counts.fresh && (
               <button
@@ -185,25 +186,25 @@ export default function DeckPage({ deck, onBack, onOpen, onEdit, onCards }: { de
             <h2 className="band-state">Progress</h2>
           </div>
           <div className="dp-body">
-            <div className="dp-bar" aria-hidden="true">
-              {PARTS.map((p) => parts[p.key] > 0 && <i key={p.key} data-part={p.key} style={{ flexGrow: parts[p.key] }} />)}
+            <div className="dp-progress">
+              <Tube parts={parts} />
+              <dl className="dp-legend">
+                {PARTS.map((p) => (
+                  <div key={p.key} data-part={p.key}>
+                    <dt>
+                      <i aria-hidden="true" />
+                      <span>
+                        {p.label}
+                        {p.hint && <small>{p.hint}</small>}
+                      </span>
+                    </dt>
+                    <dd>
+                      <b>{parts[p.key]}</b> {pct(parts[p.key])}%
+                    </dd>
+                  </div>
+                ))}
+              </dl>
             </div>
-            <dl className="dp-legend">
-              {PARTS.map((p) => (
-                <div key={p.key} data-part={p.key}>
-                  <dt>
-                    <i aria-hidden="true" />
-                    <span>
-                      {p.label}
-                      {p.hint && <small>{p.hint}</small>}
-                    </span>
-                  </dt>
-                  <dd>
-                    <b>{parts[p.key]}</b> {pct(parts[p.key])}%
-                  </dd>
-                </div>
-              ))}
-            </dl>
             {last > 0 && (
               <button className="btn btn-line" onClick={() => onOpen("mode=browse")}>
                 Browse all {last} cards
@@ -227,7 +228,7 @@ export default function DeckPage({ deck, onBack, onOpen, onEdit, onCards }: { de
           </div>
           <div className="dp-body">
             {worst.length === 0 ? (
-              <p className="deck-status">No misses yet. Cards you get wrong will be listed here.</p>
+              <Quiet art={<Spotless />}>No misses yet. Cards you get wrong will be listed here.</Quiet>
             ) : (
               <>
                 <h3 className="dp-sub">

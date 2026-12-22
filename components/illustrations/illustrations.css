@@ -1,13 +1,46 @@
 /* A step brighter than on the labels, to glow through glass on the dark shell. */
-.finish [data-tone="new"] {
+:is(.art, .finish) [data-tone="new"] {
   --tone: color-mix(in oklab, var(--new) 82%, #fff);
 }
-.finish [data-tone="review"] {
+:is(.art, .finish) [data-tone="review"] {
   --tone: color-mix(in oklab, var(--review) 82%, #fff);
 }
-.finish [data-tone="learning"] {
+:is(.art, .finish) [data-tone="learning"] {
   --tone: color-mix(in oklab, var(--learning) 82%, #fff);
 }
-.finish [data-tone="wrong"] {
+:is(.art, .finish) [data-tone="wrong"] {
   --tone: color-mix(in oklab, var(--wrong) 82%, #fff);
+}
+
+/* What every scene is drawn with. Labels stay light in both themes, so the outline is ink. */
+.art {
+  overflow: visible;
+}
+.art [data-tone] {
+  fill: var(--tone);
+}
+.art-edge,
+.art-shine {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.art-shine {
+  stroke: #fff;
+  opacity: 0.8;
+}
+.art-glass {
+  fill: color-mix(in srgb, var(--ink) 9%, var(--label));
+}
+.art-solid {
+  fill: var(--ink);
+}
+.art-paper {
+  fill: #fff;
+}
+.art-moon,
+.art-star {
+  fill: #e3a92b;
 }

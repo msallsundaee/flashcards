@@ -7,6 +7,7 @@ import { addMiss, missedToday, mostMissed, optionOrder, present, type Edit } fro
 import { loadEdits, loadMisses, loadSettings, saveEdits, saveMisses } from "@/lib/store";
 import { AnswerHint, CardTools, Face, dense, typing, type Band } from "../card/card";
 import { Editor } from "../card/editor";
+import { Spotless } from "../illustrations/scenes";
 import { Dialog } from "../ui/dialog";
 import { Finish } from "./finish";
 
@@ -74,7 +75,10 @@ function Nothing({ deck, title, onExit }: { deck: Deck; title: string; onExit: (
             <h2 className="band-state">{title}</h2>
           </div>
           <div className="card-body done">
-            <p className="prompt">Nothing to review here.</p>
+            <div className="quiet">
+              <Spotless />
+              <p className="prompt">Nothing to review here.</p>
+            </div>
             <div className="done-actions">
               <button className="btn btn-line" onClick={onExit}>
                 Back

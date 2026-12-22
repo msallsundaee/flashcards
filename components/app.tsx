@@ -14,6 +14,7 @@ import { DeckLabel } from "./home/deck-label";
 import { Greeting } from "./home/greeting";
 import { SettingsPanel } from "./home/settings";
 import { SharedDeck } from "./home/shared-deck";
+import { Pipette, Quiet } from "./illustrations/scenes";
 import { Dialog } from "./ui/dialog";
 import { Mark, Wordmark } from "./ui/logo";
 // Last: it adjusts what the styles above set.
@@ -289,7 +290,7 @@ export default function App() {
               <span className="band-name">{reading ?? "Getting your decks ready"}</span>
             </div>
             <div className="deck-body">
-              <p className="deck-status">{reading ? "Reading the cards and images…" : "This takes a few seconds the first time."}</p>
+              <Quiet art={<Pipette />}>{reading ? "Reading the cards and images…" : "This takes a few seconds the first time."}</Quiet>
             </div>
           </li>
         )}

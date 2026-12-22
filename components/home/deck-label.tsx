@@ -4,6 +4,7 @@ import { useState } from "react";
 import type { Deck } from "@/lib/apkg";
 import { DECK_COLORS, breakdown } from "@/lib/cards";
 import { allowMore, today, type Settings } from "@/lib/store";
+import { Quiet, Rack, Resting } from "../illustrations/scenes";
 import { Dialog } from "../ui/dialog";
 
 /** One deck on the home page. */
@@ -64,7 +65,7 @@ export function DeckLabel({ deck, index, settings, onOpen, onDelete }: { deck: D
               Study {more} more new {more === 1 ? "card" : "cards"}
             </button>
           ) : (
-            <p className="deck-status">{deck.cards.length ? "Nothing due today. Come back tomorrow." : "No cards yet. Open the deck to write some."}</p>
+            <Quiet art={deck.cards.length ? <Resting /> : <Rack />}>{deck.cards.length ? "Nothing due today. Come back tomorrow." : "No cards yet. Open the deck to write some."}</Quiet>
           )}
           <button className="btn btn-line" onClick={() => onOpen("")}>
             See progress

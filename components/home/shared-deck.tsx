@@ -1,5 +1,6 @@
 import type { Deck } from "@/lib/apkg";
 import { DECK_COLORS } from "@/lib/cards";
+import { Envelope } from "../illustrations/scenes";
 
 /** Asks before a deck that arrived as a link is added. */
 export function SharedDeck({ deck, onAdd, onClose }: { deck: Deck; onAdd: () => void; onClose: () => void }) {
@@ -12,7 +13,8 @@ export function SharedDeck({ deck, onAdd, onClose }: { deck: Deck; onAdd: () => 
         </span>
       </div>
       <div className="dialog-body">
-        <p>
+        <Envelope color={DECK_COLORS[deck.color ?? "Black"]} />
+        <p style={{ textAlign: "center" }}>
           Add <b>{deck.name}</b> to your decks?
         </p>
         <div className="dialog-actions">

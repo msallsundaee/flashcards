@@ -90,6 +90,16 @@
   min-width: 3px;
   background: var(--rule);
 }
+/* The tube stands as tall as the legend beside it. */
+.dp-progress {
+  display: flex;
+  gap: 28px;
+  padding: 0 0 0 7px;
+}
+.dp-progress .dp-legend {
+  flex: 1;
+  min-width: 0;
+}
 .dp-bar [data-part="learning"],
 .dp-legend [data-part="learning"] i {
   background: var(--learning);
