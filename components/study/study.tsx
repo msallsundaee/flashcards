@@ -7,18 +7,15 @@ import { addMiss, optionOrder, present, shuffled, type Edit } from "@/lib/cards"
 import { RATINGS, intervalLabel, nextState, pickNext, type CardState, type Rating } from "@/lib/srs";
 import { loadEdits, loadMisses, loadProgress, loadSettings, newToday, saveEdits, saveMisses, saveNewToday, saveProgress, studyAllToday, allowMore } from "@/lib/store";
 import { swipeOutcome } from "@/lib/swipe";
-import { CardTools, Dialog, Editor, Face, dense, typing, type Band } from "./card";
+import { AnswerHint, CardTools, Face, bandOf, dense, kindOf, typing, type Band } from "../card/card";
+import { Editor } from "../card/editor";
+import { Dialog } from "../ui/dialog";
 import { Finish } from "./finish";
 
-type Kind = "new" | "learning" | "review";
-const KIND_LABEL: Record<Kind, string> = { new: "New", learning: "Learning", review: "Review" };
 const RATING_LABEL: Record<Rating, string> = { again: "Again", hard: "Hard", good: "Good", easy: "Easy" };
 /** localStorage key counting the answers that showed the swipe hint; at HINT_TIMES it stops. */
 const HINT = "swipe-hint";
 const HINT_TIMES = 3;
-const kindOf = (s: CardState | undefined): Kind => (!s ? "new" : s.ivl === 0 ? "learning" : "review");
-export const bandOf = (s: CardState | undefined): Band => ({ tone: kindOf(s), label: KIND_LABEL[kindOf(s)] });
-
 export default function Study({ deck, limit, onExit }: { deck: Deck; limit?: number; onExit: () => void }) {
   const [settings] = useState(loadSettings);
   // A short session stops after this many answers; "Keep going" lifts it.
@@ -391,14 +388,5 @@ function CardView(props: {
         />
       </Dialog>
     </>
-  );
-}
-
-export function AnswerHint() {
-  return (
-    <p className="dock-hint">
-      <span className="touch-only">Tap the answer</span>
-      <span className="keys-only">Click the answer, or press its letter</span>
-    </p>
   );
 }

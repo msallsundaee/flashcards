@@ -1,13 +1,14 @@
 "use client";
 
-import "./drill.css";
+import "./review.css";
 import { useEffect, useState, type ReactNode } from "react";
 import type { Card, Deck } from "@/lib/apkg";
 import { addMiss, missedToday, mostMissed, optionOrder, present, type Edit } from "@/lib/cards";
 import { loadEdits, loadMisses, loadSettings, saveEdits, saveMisses } from "@/lib/store";
-import { CardTools, Dialog, Editor, Face, dense, typing, type Band } from "./card";
+import { AnswerHint, CardTools, Face, dense, typing, type Band } from "../card/card";
+import { Editor } from "../card/editor";
+import { Dialog } from "../ui/dialog";
 import { Finish } from "./finish";
-import { AnswerHint } from "./study";
 
 // Going back over missed or flagged cards. It never touches the review schedule; wrong answers still count as misses.
 type Props = { deck: Deck; params: URLSearchParams; onExit: () => void };
@@ -33,7 +34,7 @@ function useEdits(deckId: string) {
   return [edits, setEdit] as const;
 }
 
-export default function Drill(props: Props) {
+export default function Review(props: Props) {
   const { onExit } = props;
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -42,7 +43,7 @@ export default function Drill(props: Props) {
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [onExit]);
-  return <Review {...props} />;
+  return <ReviewSet {...props} />;
 }
 
 function Shell({ deck, onExit, counts, children }: { deck: Deck; onExit: () => void; counts: ReactNode; children: ReactNode }) {
@@ -102,7 +103,7 @@ function reviewCards(deck: Deck, params: URLSearchParams): Card[] {
   return picked.map((id) => byId.get(id)!);
 }
 
-function Review({ deck, params, onExit }: Props) {
+function ReviewSet({ deck, params, onExit }: Props) {
   const set = params.get("set");
   const label = set === "flagged" ? "Flagged" : "Missed";
   const [round, setRound] = useState(() => ({ n: 0, cards: reviewCards(deck, params) }));

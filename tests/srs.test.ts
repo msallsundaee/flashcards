@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { intervalLabel, nextState, pickNext, type Progress } from "./srs.ts";
+import { intervalLabel, nextState, pickNext, type Progress } from "../lib/srs.ts";
 
 const now = new Date(2026, 11, 18, 23, 0).getTime(); // 11pm
 const DAY = 86_400_000;

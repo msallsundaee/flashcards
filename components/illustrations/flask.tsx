@@ -1,5 +1,6 @@
-import "./finish.css";
-import type { CSSProperties, ReactNode } from "react";
+import "./illustrations.css";
+import "./flask.css";
+import type { CSSProperties } from "react";
 
 export type Layer = { name: string; tone: "new" | "review" | "learning" | "wrong"; n: number };
 
@@ -20,7 +21,7 @@ const DROPS = [
 ] as const;
 
 /** A flask holding the session: one layer per answer given, as deep as its share, and the count on its label. */
-function Flask({ layers, total }: { layers: Layer[]; total: number }) {
+export function Flask({ layers, total }: { layers: Layer[]; total: number }) {
   const card = (tone: string, x: number, y: number, r: number, front?: boolean) => (
     <g className="flask-card" style={{ "--x": `${160 - x}px`, "--y": `${168 - y}px`, "--r": `${r}deg` } as CSSProperties}>
       <g transform={`translate(${x} ${y}) rotate(${r})`}>
@@ -76,31 +77,5 @@ function Flask({ layers, total }: { layers: Layer[]; total: number }) {
         )}
       </g>
     </svg>
-  );
-}
-
-/** The end of a session: the flask, what happened in it, and where to go next. */
-export function Finish({ title, text, layers, children }: { title: string; text: string; layers: Layer[]; children: ReactNode }) {
-  const total = layers.reduce((sum, l) => sum + l.n, 0);
-  return (
-    <section className="finish">
-      <Flask layers={layers} total={total} />
-      <h2>{title}</h2>
-      <p>{text}</p>
-      {total > 0 && (
-        <ul className="finish-key">
-          {layers.map(
-            (l) =>
-              l.n > 0 && (
-                <li key={l.name}>
-                  <i data-tone={l.tone} aria-hidden="true" />
-                  <b>{l.n}</b> {l.name}
-                </li>
-              ),
-          )}
-        </ul>
-      )}
-      <div className="finish-actions">{children}</div>
-    </section>
   );
 }

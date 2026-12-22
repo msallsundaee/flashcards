@@ -1,8 +1,8 @@
 "use client";
 
 import "./deck.css";
-import { Dialog } from "./card";
-import { CardForm } from "./card-form";
+import { CardForm } from "../card/card-form";
+import { Dialog } from "../ui/dialog";
 import { Share } from "./share";
 import { useState } from "react";
 import type { Card, Deck } from "@/lib/apkg";

@@ -1,0 +1,90 @@
+/* The end of a session: no card, the flask stands on the shell itself. */
+.finish {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 0 max(20px, env(safe-area-inset-bottom));
+  text-align: center;
+}
+.flask {
+  width: min(78vw, 300px, 35dvh);
+  overflow: visible;
+}
+.finish h2 {
+  margin-top: 14px;
+  font-size: 2rem;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+}
+.finish > p {
+  max-width: 34ch;
+  margin-top: 8px;
+  color: var(--shell-text-2);
+  font-size: 1.0625rem;
+  line-height: 1.4;
+  text-wrap: balance;
+}
+.finish-key {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px 18px;
+  margin-top: 16px;
+  font-size: 0.9375rem;
+  list-style: none;
+}
+.finish-key i {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 4px;
+  border-radius: 50%;
+  background: var(--tone);
+}
+.finish-actions {
+  display: grid;
+  gap: 10px;
+  width: min(100%, 340px);
+  margin-top: 24px;
+}
+.finish-actions .btn {
+  min-height: 52px;
+}
+
+/* A phone on its side: the flask on the left, the words and buttons on the right. */
+@media (orientation: landscape) and (max-height: 500px) {
+  .finish {
+    display: grid;
+    grid-template-columns: auto minmax(0, 340px);
+    align-content: center;
+    column-gap: 48px;
+    justify-items: center;
+  }
+  .flask {
+    grid-row: 1 / span 4;
+    align-self: center;
+    width: 62dvh;
+  }
+  .finish-actions {
+    margin-top: 14px;
+  }
+  .finish-actions .btn {
+    min-height: 44px;
+  }
+}
+
+.finish h2,
+.finish > p,
+.finish-key,
+.finish-actions {
+  animation: finish-in 500ms var(--ease) 250ms backwards;
+}
+@keyframes finish-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}

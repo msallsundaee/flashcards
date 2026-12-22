@@ -4,7 +4,7 @@ import "./help.css";
 import { useState, type ReactNode } from "react";
 import { Toggle } from "@base-ui/react/toggle";
 import { ToggleGroup } from "@base-ui/react/toggle-group";
-import { Fan } from "./logo";
+import { Fan } from "../illustrations/fan";
 
 type Topic = { title: string; icon: string; body: ReactNode };
 

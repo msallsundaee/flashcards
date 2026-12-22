@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import type { Deck } from "./apkg.ts";
-import { ownCard } from "./cards.ts";
-import { packDeck, packLink, unpackDeck, unpackLink } from "./share.ts";
+import type { Deck } from "../lib/apkg.ts";
+import { ownCard } from "../lib/cards.ts";
+import { packDeck, packLink, unpackDeck, unpackLink } from "../lib/share.ts";
 
 const clean = (html: string) => html.replace(/<script.*?<\/script>/g, "");
 const deck = {

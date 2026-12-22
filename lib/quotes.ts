@@ -1,0 +1,23 @@
+/** One of these, picked at random, sits on the greeting each time the shelf opens: lines about learning,
+    repetition and keeping at it. Only ones with a documented source, and short enough for a phone. */
+export const QUOTES = [
+  ["Repetition is the mother of learning.", "Latin proverb"],
+  ["The roots of education are bitter, but the fruit is sweet.", "Aristotle"],
+  ["Well begun is half done.", "Aristotle"],
+  ["Chance favours the prepared mind.", "Louis Pasteur"],
+  ["Life is short, the art long.", "Hippocrates"],
+  ["While we teach, we learn.", "Seneca"],
+  ["Learning never exhausts the mind.", "Leonardo da Vinci"],
+  ["The mind is not a vessel to be filled, but a fire to be kindled.", "Plutarch"],
+  ["It is impossible for a man to learn what he thinks he already knows.", "Epictetus"],
+  ["I have no special talent. I am only passionately curious.", "Albert Einstein"],
+  ["I was taught that the way of progress was neither swift nor easy.", "Marie Curie"],
+  ["I never gave or took any excuse.", "Florence Nightingale"],
+  ["Success is the sum of small efforts, repeated day in and day out.", "Robert Collier"],
+  ["Little strokes fell great oaks.", "Benjamin Franklin"],
+  ["Great works are performed not by strength but by perseverance.", "Samuel Johnson"],
+  ["The journey of a thousand miles begins with a single step.", "Lao Tzu"],
+  ["Fall seven times, stand up eight.", "Japanese proverb"],
+  ["Nothing will work unless you do.", "Maya Angelou"],
+  ["Try again. Fail again. Fail better.", "Samuel Beckett"],
+];

@@ -276,6 +276,6 @@ Don't:
 - Don't load a display webfont or set headings in tracked capitals.
 - Don't add backdrop blur or translucency beyond the sticky bar at the top of a screen, or stack a second bar under it.
 - Don't put more than one ink primary button on a label.
-Map: app/logo.tsx
+Map: components/ui/logo.tsx
 Map: public/logo.svg
 Full: .impeccable/design-full.md (read a section when you need its detail)

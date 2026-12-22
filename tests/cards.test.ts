@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { addMiss, breakdown, isPositional, matches, missedToday, mostMissed, optionOrder, ownCard, plain, present, type Quiz } from "./cards.ts";
+import { addMiss, breakdown, isPositional, matches, missedToday, mostMissed, optionOrder, ownCard, plain, present, type Quiz } from "../lib/cards.ts";
 
 const opts = (...texts: string[]) => texts.map((html, i) => ({ key: String.fromCharCode(97 + i), html }));
 const quiz = (answers: string[], ...texts: string[]): Quiz => ({ prompt: "q", options: opts(...texts), answers, extra: "", source: "" });

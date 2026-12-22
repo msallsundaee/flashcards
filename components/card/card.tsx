@@ -1,9 +1,9 @@
 "use client";
 
-import { useRef, useState, type ReactNode } from "react";
-import { Dialog as BaseDialog } from "@base-ui/react/dialog";
+import type { ReactNode } from "react";
 import type { Card } from "@/lib/apkg";
-import { plain, type Edit, type Quiz } from "@/lib/cards";
+import type { Edit, Quiz } from "@/lib/cards";
+import type { CardState } from "@/lib/srs";
 
 export type Band = { tone: "new" | "learning" | "review" | "ink"; label: string };
 
@@ -103,78 +103,16 @@ export function CardTools({ edit, onFlag, onEdit }: { edit: Edit | undefined; on
   );
 }
 
-/** Inline editor: correct the answer of a multiple-choice card and keep a note on any card. */
-/** A pop-up over the page. Base UI's modal dialog brings Escape, outside-press dismissal, the focus trap, scroll lock and focus return. */
-export function Dialog({ open, onClose, label, keep, children }: { open: boolean; onClose: () => void; label: string; /** Holds typed text: a stray tap outside must not close it. */ keep?: boolean; children: ReactNode }) {
-  const popup = useRef<HTMLDivElement>(null);
-  return (
-    <BaseDialog.Root open={open} disablePointerDismissal={keep} onOpenChange={(next) => !next && onClose()}>
-      {/* The portal mounts on open and unmounts after the exit transition, so the content's state resets each time. */}
-      <BaseDialog.Portal>
-        <BaseDialog.Backdrop className="dialog-backdrop" />
-        <BaseDialog.Popup ref={popup} className="dialog" aria-label={label} initialFocus={() => popup.current?.querySelector<HTMLElement>("[data-focus]") ?? true}>
-          {children}
-        </BaseDialog.Popup>
-      </BaseDialog.Portal>
-    </BaseDialog.Root>
-  );
-}
+type Kind = "new" | "learning" | "review";
+const KIND_LABEL: Record<Kind, string> = { new: "New", learning: "Learning", review: "Review" };
+export const kindOf = (s: CardState | undefined): Kind => (!s ? "new" : s.ivl === 0 ? "learning" : "review");
+export const bandOf = (s: CardState | undefined): Band => ({ tone: kindOf(s), label: KIND_LABEL[kindOf(s)] });
 
-export function Editor({ card, n, edit, onSave, onCancel }: { card: Card; n: number; edit: Edit | undefined; onSave: (e: Edit) => void; onCancel: () => void }) {
-  const quiz = card.quiz;
-  const [answers, setAnswers] = useState<string[]>(edit?.answers?.length ? edit.answers : (quiz?.answers ?? []));
-  const [note, setNote] = useState(edit?.note ?? "");
-  const changed = !!quiz && [...answers].sort().join() !== [...quiz.answers].sort().join();
-  const invalid = !!quiz && answers.length === 0;
-
+export function AnswerHint() {
   return (
-    <section className="label editor">
-      <div className="band band-ink">
-        <h2 className="band-state">Edit card {n}</h2>
-      </div>
-      <form
-        className="dialog-body"
-        onSubmit={(e) => {
-          e.preventDefault();
-          if (!invalid) onSave({ flag: edit?.flag, note: note.trim() || undefined, answers: changed ? answers : undefined });
-        }}
-      >
-        <p className="editor-q">{plain(quiz?.prompt ?? card.front)}</p>
-        {quiz && (
-          <fieldset>
-            <legend>Correct answer</legend>
-            {quiz.options.map((o) => (
-              <label key={o.key} className="check">
-                <input type="checkbox" checked={answers.includes(o.key)} onChange={(e) => setAnswers(e.target.checked ? [...answers, o.key] : answers.filter((a) => a !== o.key))} />
-                <b>{o.key}</b>
-                <span dangerouslySetInnerHTML={{ __html: o.html }} />
-              </label>
-            ))}
-            {invalid && (
-              <p className="field-error" role="alert">
-                Tick at least one answer.
-              </p>
-            )}
-          </fieldset>
-        )}
-        <label className="field">
-          Your note (shown after you answer)
-          <textarea rows={3} value={note} onChange={(e) => setNote(e.target.value)} />
-        </label>
-        <div className="dialog-actions">
-          <button className="btn btn-ink" type="submit" disabled={invalid}>
-            Save
-          </button>
-          <button className="btn btn-line" type="button" onClick={onCancel}>
-            Cancel
-          </button>
-        </div>
-        {(edit?.answers?.length || edit?.note) && (
-          <button className="link" type="button" onClick={() => onSave({ flag: edit?.flag })}>
-            Restore the original card
-          </button>
-        )}
-      </form>
-    </section>
+    <p className="dock-hint">
+      <span className="touch-only">Tap the answer</span>
+      <span className="keys-only">Click the answer, or press its letter</span>
+    </p>
   );
 }

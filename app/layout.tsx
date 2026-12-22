@@ -1,9 +1,9 @@
 import type { Metadata, Viewport } from "next";
 import { ThemeProvider } from "next-themes";
-import { Mark } from "./logo";
-import Offline from "./offline";
+import { Mark } from "@/components/ui/logo";
+import Offline from "@/components/ui/offline";
 import "./globals.css";
-import "./splash.css";
+import "@/components/ui/splash.css";
 
 export const metadata: Metadata = {
   title: "flashcardx",

@@ -37,10 +37,17 @@ Then open `http://<this computer's IP address>:3000` on the phone (on a Mac the 
 
 ## Where things live
 
-- `lib/apkg.ts` reads an `.apkg` (zip + SQLite) into cards. `public/sqljs/` is sql.js 1.17.0, copied from `node_modules/sql.js/dist`.
-- `lib/srs.ts` is the review scheduler; `lib/store.ts` saves decks in IndexedDB and progress in localStorage.
-- `lib/cards.ts` holds the pure helpers: your corrections, option shuffling, misses and progress.
-- Screens: `app/app.tsx` (first screen and routing), `app/deck.tsx` (deck page), `app/study.tsx` (study), `app/drill.tsx` (review of missed and flagged cards), `app/card.tsx` (the card itself).
+- `app/`: only what Next.js needs: the page, the layout and the global styles.
+- `components/`: everything on screen. `app.tsx` loads the decks and decides which screen shows.
+  - `home/`: the home page: greeting, deck labels, settings, help center, shared-deck pop-up.
+  - `deck/`: one deck's page, card search and sharing.
+  - `study/`: studying, reviewing missed and flagged cards, and the finish screen.
+  - `card/`: the card itself, the answer and note editor, and the form for your own cards.
+  - `illustrations/`: every drawing.
+  - `ui/`: shared pieces: pop-ups, the logo, the opening screen, offline support.
+- `lib/`: the logic, with no screens in it. `apkg.ts` reads Anki files, `srs.ts` schedules reviews, `store.ts` saves decks and progress, `cards.ts` has the card helpers, `share.ts` makes links and files.
+- `tests/`: checks for `lib/`. Run them with `npm test`.
+- `public/`: files served as they are: the built-in decks, icons, the offline worker, and `sqljs/` (sql.js 1.17.0, copied from `node_modules/sql.js/dist`).
 - To ship another deck, put the `.apkg` in `public/decks/` and add a line to `public/decks/manifest.json`. Bump `version` there to make browsers re-read a deck you replaced.
 
 ## Limits

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { swipeOutcome } from "./swipe.ts";
+import { swipeOutcome } from "../lib/swipe.ts";
 
 test("a swipe rates only when it is far enough or a real flick", () => {
   assert.equal(swipeOutcome(110, 0, 350), "good");

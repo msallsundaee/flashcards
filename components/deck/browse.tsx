@@ -5,9 +5,10 @@ import { useState } from "react";
 import type { Card, Deck } from "@/lib/apkg";
 import { matches, plain, present, type Edit } from "@/lib/cards";
 import { loadEdits, loadProgress, saveEdits } from "@/lib/store";
-import { CardTools, Dialog, Editor, Face } from "./card";
-import { CardForm } from "./card-form";
-import { bandOf } from "./study";
+import { CardTools, Face, bandOf } from "../card/card";
+import { CardForm } from "../card/card-form";
+import { Editor } from "../card/editor";
+import { Dialog } from "../ui/dialog";
 
 /** Every card of a deck in order, narrowed by words. Looking a card up never touches its schedule. */
 export default function Browse({ deck, onExit, onCards }: { deck: Deck; onExit: () => void; onCards: (cards: Card[]) => Promise<Deck> }) {
