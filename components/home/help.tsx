@@ -107,7 +107,7 @@ const TABS: Record<string, Topic[]> = {
     {
       title: "Rename, recolor or file a deck",
       icon: "M10 3.5c3 3.4 4.5 5.8 4.5 8a4.5 4.5 0 0 1-9 0c0-2.2 1.5-4.6 4.5-8z",
-      body: <p>Open the deck and tap the pencil at the top. There you can also put it in a folder. A folder goes away when its last deck leaves; the decks are never deleted with it.</p>,
+      body: <p>Open the deck and tap the pencil at the top. There you can also put it in a folder. Open a folder and tap its pencil to change its name or color. A folder goes away when its last deck leaves; the decks are never deleted with it.</p>,
     },
     {
       title: "Start a deck over",

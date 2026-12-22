@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useTheme } from "next-themes";
 import type { Deck } from "@/lib/apkg";
 import { unpackLink } from "@/lib/share";
-import { createDeck, deleteDeck, editDeck, importFile, listDecks, loadSettings, saveDeck, saveSettings, syncBuiltIn, type Settings } from "@/lib/store";
+import { createDeck, deleteDeck, editDeck, importFile, listDecks, loadFolderColors, loadSettings, saveDeck, saveFolderColors, saveSettings, syncBuiltIn, type Settings } from "@/lib/store";
 import Browse from "./deck/browse";
 import DeckPage from "./deck/deck-page";
 import Review from "./study/review";
@@ -12,6 +12,7 @@ import { Help } from "./home/help";
 import Study from "./study/study";
 import { DeckLabel } from "./home/deck-label";
 import { Folder } from "./home/folder";
+import { FolderPage } from "./home/folder-page";
 import { Greeting } from "./home/greeting";
 import { SettingsPanel } from "./home/settings";
 import { SharedDeck } from "./home/shared-deck";
@@ -49,6 +50,7 @@ export default function App() {
   const [error, setError] = useState<string | null>(null);
   const [reading, setReading] = useState<string | null>(null);
   const [settings, setSettings] = useState<Settings | null>(null);
+  const [folderColors, setFolderColors] = useState<Record<string, string>>({});
   const [showSettings, setShowSettings] = useState(false);
   const [showHelp, setShowHelp] = useState(false);
   const [addingDeck, setAddingDeck] = useState(false);
@@ -77,6 +79,7 @@ export default function App() {
       .then((have) => {
         if (!live) return have;
         setSettings(loadSettings());
+        setFolderColors(loadFolderColors());
         if (have.length) setDecks(have);
         return syncBuiltIn(have);
       })
@@ -178,22 +181,31 @@ export default function App() {
     );
 
   const folder = folders.find((f) => f === params.get("folder"));
-  if (folder)
+  if (folder) {
+    const inside = decks!.filter((d) => d.folder === folder);
     return (
-      <main className="shelf folder-page">
-        <header className="study-head">
-          <button className="icon-btn" onClick={() => leave("")} aria-label="Back to decks">
-            <svg viewBox="0 0 20 20" aria-hidden="true">
-              <path d="M12 4l-6 6 6 6" />
-            </svg>
-          </button>
-          <div className="study-title">
-            <h1>{folder}</h1>
-          </div>
-        </header>
-        <ul className="shelf-list">{decks!.filter((d) => d.folder === folder).map(label)}</ul>
-      </main>
+      <FolderPage
+        name={folder}
+        color={folderColors[folder]}
+        onBack={() => leave("")}
+        onEdit={async (name, color) => {
+          const colors = { ...folderColors, [name]: color };
+          if (name !== folder) {
+            delete colors[folder];
+            const moved = await Promise.all(inside.map((d) => editDeck(d, d.name, d.color, name)));
+            setDecks((all) => all?.map((d) => moved.find((m) => m.id === d.id) ?? d) ?? null);
+            // Same screen under its new name, so Back still goes home.
+            window.history.replaceState(window.history.state, "", `?folder=${encodeURIComponent(name)}`);
+            window.dispatchEvent(new PopStateEvent("popstate"));
+          }
+          saveFolderColors(colors);
+          setFolderColors(colors);
+        }}
+      >
+        {inside.map(label)}
+      </FolderPage>
     );
+  }
 
   return (
     <main className="shelf">
@@ -308,7 +320,7 @@ export default function App() {
       <ul className="shelf-list">
         {settings &&
           folders.map((name, index) => (
-            <Folder key={`${name}:${settings.newPerDay}`} name={name} index={index} decks={decks!.filter((d) => d.folder === name)} settings={settings} onOpen={() => go(`folder=${encodeURIComponent(name)}`)} />
+            <Folder key={`${name}:${settings.newPerDay}`} name={name} color={folderColors[name]} index={index} decks={decks!.filter((d) => d.folder === name)} settings={settings} onOpen={() => go(`folder=${encodeURIComponent(name)}`)} />
           ))}
         {decks?.filter((d) => !d.folder).map((deck, i) => label(deck, folders.length + i))}
         {(!decks || reading) && !error && (

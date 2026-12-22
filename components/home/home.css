@@ -151,6 +151,13 @@ html:not([data-ready]) .shelf * {
   padding: 11px 0 14px;
 }
 
+/* A deck or folder alone in its row keeps the width it has beside another. */
+@media (min-width: 720px) {
+  .shelf-list > li {
+    max-width: 512px;
+  }
+}
+
 /* The fill line under the band: learning, reviewing, known well, and the unstarted rest. */
 .deck-fill {
   flex: none;

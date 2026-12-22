@@ -109,6 +109,9 @@ export const saveSettings = (s: Settings) => write("settings", s);
 /** The last "cards this session" choice on a deck page, so it does not have to be picked again. */
 export const loadSession = () => read("session", { choice: "all", size: "" });
 export const saveSession = (v: { choice: string; size: string }) => write("session", v);
+/** Folder name to a key of DECK_COLORS. The folders themselves are only names on their decks. */
+export const loadFolderColors = () => read<Record<string, string>>("folder-colors", {});
+export const saveFolderColors = (v: Record<string, string>) => write("folder-colors", v);
 const dayKey = (deckId: string) => `new:${deckId}:${new Date().toDateString()}`;
 /** New cards started today, and the extra allowance the user asked for today. */
 export const newToday = (deckId: string) => read(dayKey(deckId), { seen: 0, extra: 0 });

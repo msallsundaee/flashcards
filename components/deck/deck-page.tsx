@@ -4,6 +4,7 @@ import "./deck.css";
 import { CardForm } from "../card/card-form";
 import { Quiet, Rack, Resting, Spotless, Tube } from "../illustrations/scenes";
 import { Dialog } from "../ui/dialog";
+import { Swatches } from "../ui/swatches";
 import { Share } from "./share";
 import { useState } from "react";
 import type { Card, Deck } from "@/lib/apkg";
@@ -343,14 +344,7 @@ export default function DeckPage({ deck, folders, onBack, onOpen, onEdit, onCard
                 <input type="text" value={newFolder} maxLength={40} autoFocus onChange={(e) => setNewFolder(e.target.value)} />
               </label>
             )}
-            <fieldset>
-              <legend>Color</legend>
-              <div className="swatches">
-                {Object.entries(DECK_COLORS).map(([key, hex]) => (
-                  <input key={key} type="radio" name="deck-color" aria-label={key} title={key} checked={color === key} onChange={() => setColor(key)} style={{ backgroundColor: hex }} />
-                ))}
-              </div>
-            </fieldset>
+            <Swatches value={color} onChange={setColor} />
             <div className="dialog-actions">
               <button className="btn btn-ink" type="submit" disabled={!name.trim()}>
                 Save
